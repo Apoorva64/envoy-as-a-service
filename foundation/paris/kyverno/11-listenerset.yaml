@@ -1,0 +1,94 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: edge-listenerset
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+    edge.example.com/policy: team-controls
+spec:
+  validationActions: [Deny]
+  failurePolicy: Fail
+  evaluation:
+    background:
+      enabled: false
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - {key: capsule.clastix.io/tenant, operator: Exists}
+    resourceRules:
+      - apiGroups: ["gateway.networking.k8s.io"]
+        apiVersions: ["v1"]
+        operations: [CREATE, UPDATE]
+        resources: [listenersets]
+  variables:
+    - name: namespace
+      expression: resource.Get("v1", "namespaces", "", object.metadata.namespace)
+    - name: labels
+      expression: variables.namespace.metadata.?labels.orValue({})
+    - name: annotations
+      expression: variables.namespace.metadata.?annotations.orValue({})
+    - name: reservedHostnames
+      expression: >-
+        ['edge.example.com', '*.edge.example.com', 'edge.corp.example.com',
+         '*.edge.corp.example.com', 'corp.example.com',
+         'health.edge.example.com', 'health.edge.corp.example.com']
+    - name: parent
+      expression: object.spec.parentRef
+    - name: zones
+      expression: >-
+        ('edge.example.com/zones' in variables.annotations ?
+          variables.annotations['edge.example.com/zones'].split(',') : [])
+  validations:
+    - expression: >-
+        !has(variables.namespace.metadata.deletionTimestamp) &&
+        'capsule.clastix.io/tenant' in variables.labels &&
+        variables.labels['edge.example.com/organization'] != '' &&
+        variables.labels['edge.example.com/region'] != '' &&
+        variables.annotations['edge.example.com/metadata-ready'] == 'true'
+      message: A current, initialized Tenant Namespace (metadata-ready=true with derived organization/region labels) is required.
+    - expression: >-
+        (!has(variables.parent.group) || variables.parent.group == 'gateway.networking.k8s.io') &&
+        (!has(variables.parent.kind) || variables.parent.kind == 'Gateway') &&
+        !has(variables.parent.sectionName) &&
+        !has(variables.parent.port) &&
+        ((variables.parent.name == 'shared-public' &&
+          variables.parent.namespace == 'edge-public-system' &&
+          variables.labels['edge.example.com/shared-public'] == 'true') ||
+         (variables.parent.name == 'shared-private' &&
+          variables.parent.namespace == 'edge-private-system' &&
+          variables.labels['edge.example.com/shared-private'] == 'true'))
+      message: Select the exact shared Gateway authorized by the Tenant Namespace entitlement, without section targeting.
+    - expression: >-
+        size(object.spec.listeners) == 1 &&
+        object.spec.listeners.all(l,
+          l.name == string(object.metadata.namespace) + '-' + string(object.metadata.name) &&
+          has(l.hostname) &&
+          size(l.hostname) <= 253 &&
+          l.hostname.matches('^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$') &&
+          !l.hostname.matches('^([0-9]{1,3}\\.){3}[0-9]{1,3}$') &&
+          variables.zones.exists(z, z != '' && (l.hostname == z || l.hostname.endsWith('.' + z))) &&
+          !variables.reservedHostnames.exists(r,
+            l.hostname == r ||
+            (r.startsWith('*.') && l.hostname.endsWith(r.substring(1)) && size(l.hostname) > size(r.substring(1)))) &&
+          l.protocol == 'HTTPS' && l.port == 443 &&
+          has(l.tls) &&
+          l.tls.mode == 'Terminate' &&
+          (!has(l.tls.options) || size(l.tls.options) == 0) &&
+          size(l.tls.certificateRefs) == 1 &&
+          l.tls.certificateRefs.all(r,
+            has(r.name) && r.name != '' &&
+            (!has(r.kind) || r.kind == 'Secret') &&
+            (!has(r.group) || r.group == '') &&
+            (!has(r.namespace) || r.namespace == object.metadata.namespace)) &&
+          has(l.allowedRoutes) &&
+          has(l.allowedRoutes.namespaces) &&
+          l.allowedRoutes.namespaces.from == 'Same' &&
+          !has(l.allowedRoutes.namespaces.selector) &&
+          size(l.allowedRoutes.kinds) == 1 &&
+          l.allowedRoutes.kinds.all(k, k.kind == 'HTTPRoute' &&
+            (!has(k.group) || k.group == 'gateway.networking.k8s.io')))
+      message: >-
+        Use one HTTPS/443 listener named <namespace>-<listenerset>, an exact
+        hostname inside the Tenant's allowed zones and not reserved, a local
+        Secret reference (from your cert-manager Certificate or own TLS Secret),
+        and same-namespace HTTPRoutes only.

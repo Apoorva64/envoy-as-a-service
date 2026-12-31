@@ -1,0 +1,45 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: edge-protect-admin-config
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+    edge.example.com/policy: platform-controls
+spec:
+  validationActions: [Deny]
+  failurePolicy: Fail
+  evaluation:
+    background:
+      enabled: false
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: [CREATE, UPDATE, DELETE]
+        resources: [configmaps]
+  variables:
+    - name: target
+      expression: >-
+        request.operation == 'DELETE' ? oldObject : object
+    - name: name
+      expression: variables.target.metadata.name
+    - name: namespace
+      expression: variables.target.metadata.namespace
+    - name: trustedAdmin
+      expression: >-
+        'edge-platform-operators' in request.userInfo.groups ||
+        request.userInfo.username == 'system:serviceaccount:argocd:argocd-application-controller' ||
+        request.userInfo.username == 'system:serviceaccount:argocd:argocd-applicationset-controller'
+    - name: trustedController
+      expression: >-
+        request.userInfo.username == 'system:serviceaccount:edge-system:edge-platform-controller'
+    - name: isOriginCA
+      expression: >-
+        'edge.example.com/origin-ca' in variables.target.metadata.?labels.orValue({}) ?
+          variables.target.metadata.labels['edge.example.com/origin-ca'] == 'true' : false
+  validations:
+    - expression: >-
+        !variables.isOriginCA ||
+        variables.trustedAdmin ||
+        variables.trustedController
+      message: Origin CA bundles are administrator-owned; only the platform controller may write replicated origin CA copies.

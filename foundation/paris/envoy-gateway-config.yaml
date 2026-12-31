@@ -1,0 +1,49 @@
+# Platform Argo CD owns the Envoy Gateway startup configuration. Merge this
+# fragment with the existing controller/provider settings for the pinned
+# Envoy Gateway release; extensionApis.enableBackend enables the Backend CRD.
+# deploy.type: GatewayNamespace places each Gateway's Envoy proxy Deployment,
+# Service, ServiceAccount and ConfigMap in that Gateway's own namespace (for
+# example edge-public-system, edge-private-system or the Tenant Namespace for a
+# dedicated Gateway), so per-namespace egress policy selects the proxy pods.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: envoy-gateway-config
+  namespace: envoy-gateway-system
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+  annotations:
+    argocd.argoproj.io/sync-wave: "-10"
+data:
+  envoy-gateway.yaml: |
+    apiVersion: gateway.envoyproxy.io/v1alpha1
+    kind: EnvoyGateway
+    extensionApis:
+      enableBackend: true
+    gateway:
+      controllerName: gateway.envoyproxy.io/gatewayclass-controller
+    provider:
+      type: Kubernetes
+      kubernetes:
+        deploy:
+          type: GatewayNamespace
+        # Keep upstream install manifest image pins when replacing the
+        # ConfigMap, so proxy shutdown-manager sidecars do not fall back to
+        # envoyproxy/gateway-dev:latest.
+        rateLimitDeployment:
+          container:
+            image: docker.io/envoyproxy/ratelimit:a7a61514
+          patch:
+            type: StrategicMerge
+            value:
+              spec:
+                template:
+                  spec:
+                    containers:
+                    - imagePullPolicy: IfNotPresent
+                      name: envoy-ratelimit
+        shutdownManager:
+          image: envoyproxy/gateway:v1.10.1
+    logging:
+      level:
+        default: info

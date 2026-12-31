@@ -1,0 +1,61 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: edge-httproute-rules
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+    edge.example.com/policy: team-controls
+spec:
+  validationActions: [Deny]
+  failurePolicy: Fail
+  evaluation:
+    background:
+      enabled: false
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - {key: capsule.clastix.io/tenant, operator: Exists}
+    resourceRules:
+      - apiGroups: ["gateway.networking.k8s.io"]
+        apiVersions: ["v1"]
+        operations: [CREATE, UPDATE]
+        resources: [httproutes]
+  variables:
+    - name: backends
+      expression: >-
+        dyn(resource.List("gateway.envoyproxy.io/v1alpha1", "backends", object.metadata.namespace).items)
+  validations:
+    - expression: >-
+        size(object.spec.?rules.orValue([])) > 0 &&
+        object.spec.rules.all(rule,
+          (!has(rule.filters) || size(rule.filters) == 0) &&
+          !has(rule.retry) &&
+          !has(rule.sessionPersistence) &&
+          (!has(rule.matches) || size(rule.matches) == 0 ||
+            rule.matches.all(m,
+              has(m.path) &&
+              (!has(m.path.type) || m.path.type in ['Exact', 'PathPrefix']) &&
+              has(m.path.value) && m.path.value.startsWith('/') &&
+              (!has(m.headers) || size(m.headers) == 0) &&
+              (!has(m.queryParams) || size(m.queryParams) == 0) &&
+              !has(m.method))) &&
+          (!has(rule.timeouts) ||
+            (!has(rule.timeouts.backendRequest) &&
+             (!has(rule.timeouts.request) ||
+               (duration(rule.timeouts.request) >= duration('1s') &&
+                duration(rule.timeouts.request) <= duration('60s'))))))
+      message: Rules allow only Exact or PathPrefix matches, request timeouts of 1-60 seconds, and no filters, mirroring, redirects, retries, session persistence or identity header changes.
+    - expression: >-
+        size(object.spec.?rules.orValue([])) > 0 &&
+        object.spec.rules.all(rule,
+          size(rule.?backendRefs.orValue([])) >= 1 &&
+          size(rule.?backendRefs.orValue([])) <= 4 &&
+          rule.?backendRefs.orValue([]).all(b,
+            has(b.group) && b.group == 'gateway.envoyproxy.io' &&
+            has(b.kind) && b.kind == 'Backend' &&
+            (!has(b.namespace) || b.namespace == object.metadata.namespace) &&
+            !has(b.port) &&
+            (!has(b.filters) || size(b.filters) == 0) &&
+            (!has(b.weight) || b.weight > 0) &&
+            variables.backends.exists(be, be.metadata.name == b.name)))
+      message: Each backendRef must explicitly name an existing same-namespace gateway.envoyproxy.io Backend with no port override, positive weight and at most four targets. Origin reachability and exposure approval are enforced by administrator egress network policies and firewall rules.

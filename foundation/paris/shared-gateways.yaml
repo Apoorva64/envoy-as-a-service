@@ -1,0 +1,67 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: shared-public
+  namespace: edge-public-system
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+    edge.example.com/role: shared-gateway
+    edge.example.com/exposure: public
+    edge.example.com/entitlement: shared-public
+  annotations:
+    argocd.argoproj.io/sync-wave: "5"
+spec:
+  gatewayClassName: edge-public
+  allowedListeners:
+    namespaces:
+      from: Selector
+      selector:
+        matchLabels:
+          edge.example.com/shared-public: "true"
+  listeners:
+    - name: platform-public
+      hostname: health.edge.example.com
+      port: 443
+      protocol: HTTPS
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: platform-public-tls
+      allowedRoutes:
+        namespaces:
+          from: Same
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: shared-private
+  namespace: edge-private-system
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+    edge.example.com/role: shared-gateway
+    edge.example.com/exposure: private
+    edge.example.com/entitlement: shared-private
+  annotations:
+    argocd.argoproj.io/sync-wave: "5"
+spec:
+  gatewayClassName: edge-private
+  allowedListeners:
+    namespaces:
+      from: Selector
+      selector:
+        matchLabels:
+          edge.example.com/shared-private: "true"
+  listeners:
+    - name: platform-private
+      hostname: health.edge.corp.example.com
+      port: 443
+      protocol: HTTPS
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: platform-private-tls
+      allowedRoutes:
+        namespaces:
+          from: Same

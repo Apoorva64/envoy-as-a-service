@@ -1,0 +1,147 @@
+# Optional Portal backend: browser session (sign-in, callback, renewal, sign-out),
+# same-origin Kubernetes reverse proxy and Portal JSON API (/api/v1/*). The web
+# GUI is the separate Next.js app in portal/ at the same portal origin. This
+# service is not part of the core routing contract and is optional during a
+# portal outage.
+#
+# Create the OIDC client secret out-of-band before deploying:
+#   kubectl -n edge-portal-system create secret generic edge-session-service-oidc \
+#     --from-literal=OIDC_CLIENT_SECRET='...'
+# Terminate TLS at the same-origin ingress/reverse proxy and preserve Host and
+# Origin so Secure cookies and CSRF origin checks work. Never commit the secret.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: edge-portal-system
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: edge-session-service
+  namespace: edge-portal-system
+  labels:
+    app.kubernetes.io/name: edge-session-service
+    app.kubernetes.io/part-of: edge-platform
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: edge-session-service-config
+  namespace: edge-portal-system
+  labels:
+    app.kubernetes.io/name: edge-session-service
+    app.kubernetes.io/part-of: edge-platform
+data:
+  LISTEN_ADDR: ":8084"
+  OIDC_ISSUER: "https://idp.example.com/realms/retail"
+  OIDC_CLIENT_ID: "edge-portal"
+  OIDC_REDIRECT_URL: "https://portal.paris.edge.example.com/auth/callback"
+  OIDC_SCOPES: "openid,profile,email,offline_access"
+  POST_LOGIN_PATH: "/"
+  SECURE_COOKIES: "true"
+  KUBE_API_URL: "https://api.paris.edge.example.com:6443"
+  KUBE_CA_FILE: "/etc/edge/kube-ca/ca.crt"
+  KUBE_TOKEN_SOURCE: "access_token"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-session-service
+  namespace: edge-portal-system
+  labels:
+    app.kubernetes.io/name: edge-session-service
+    app.kubernetes.io/part-of: edge-platform
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: edge-session-service
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: edge-session-service
+        app.kubernetes.io/part-of: edge-platform
+    spec:
+      serviceAccountName: edge-session-service
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: session-service
+          image: ghcr.io/example/edge-platform/edge-session-service:0.1.0
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef:
+                name: edge-session-service-config
+            - secretRef:
+                name: edge-session-service-oidc
+          ports:
+            - name: http
+              containerPort: 8084
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20
+            timeoutSeconds: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 65532
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: kube-ca
+              mountPath: /etc/edge/kube-ca
+              readOnly: true
+      volumes:
+        - name: kube-ca
+          configMap:
+            name: edge-session-service-kube-ca
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-session-service
+  namespace: edge-portal-system
+  labels:
+    app.kubernetes.io/name: edge-session-service
+    app.kubernetes.io/part-of: edge-platform
+spec:
+  selector:
+    app.kubernetes.io/name: edge-session-service
+  ports:
+    - name: http
+      port: 8084
+      targetPort: http
+      protocol: TCP

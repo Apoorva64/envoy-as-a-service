@@ -1,0 +1,30 @@
+# Sandbox-only second Tenant to demonstrate the admin interface. Production
+# Tenants are reviewed administrator GitOps changes.
+apiVersion: capsule.clastix.io/v1beta2
+kind: Tenant
+metadata:
+  name: finance
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+    edge.example.com/region: paris
+  annotations:
+    edge.example.com/entitlements: "shared-public,dedicated-public"
+    edge.example.com/classes: "edge-public,edge-private"
+    edge.example.com/zones: "example.com"
+    edge.example.com/features: "shared-public,dedicated-public,weighted-backends,request-timeouts"
+spec:
+  namespaceOptions:
+    quota: 10
+  permissions:
+    allowOwnerPromotion: false
+  owners:
+    - kind: Group
+      name: oidc:finance-portal-editors
+      clusterRoles:
+        - edge-editor
+  additionalRoleBindings:
+    - clusterRoleName: kyverno-edge-reader
+      subjects:
+        - kind: ServiceAccount
+          name: kyverno-admission-controller
+          namespace: kyverno

@@ -1,0 +1,242 @@
+# Edge Platform full sandbox: one command launches a single-node k3s server
+# container directly in Docker Compose (no k3d), Keycloak (OIDC), the real
+# edge-session-service (OIDC session + Portal/Admin API + per-user Kubernetes
+# forwarding), and the Next.js Portal + Admin GUI.
+#
+#   docker compose up --build
+#
+# Open http://localhost:3000 (Tenant Portal), http://localhost:3000/admin
+# (Platform admin console) and http://localhost:4466 (Headlamp Kubernetes view,
+# read-only kubeconfig). If host port 3000 is in use, set
+# PORTAL_PORT=3001 PORTAL_URL=http://localhost:3001 for this command. Demo Keycloak users: admin/admin (platform admin),
+# editor/editor (retail editor), viewer/viewer (retail viewer). Keycloak:
+# https://localhost:8085 (self-signed).
+#
+# k3s is configured with native kube-apiserver OIDC authentication against the
+# Keycloak issuer https://localhost:8085/realms/edge (the k3s and session-service
+# containers share Keycloak's network namespace, so localhost:8085 and the
+# Compose-network name keycloak:6443 are consistent for every component).
+#
+# Inside k3s: Cilium v1.20.6 (CNI, ClusterIP load balancing, network policy,
+# LB IPAM + L2 announcements for Envoy services), Gateway API v1.5.1, Envoy
+# Gateway v1.10.1 (GatewayNamespace deployment mode), cert-manager v1.22.0,
+# Kyverno v1.20.0, Capsule v0.16.1,
+# foundation/paris manifests,
+# Capsule Tenant roles/RoleBindings, the in-cluster Namespace initializer
+# controller, and team demo resources admitted by Kyverno.
+#
+# Sandbox-only substitutions are documented in sandbox/README.md: the sandbox
+# ClusterIssuers are self-signed (no cloud credentials) and Keycloak uses a
+# self-signed HTTPS certificate for the native kube-apiserver OIDC issuer.
+name: edge-platform-sandbox
+
+x-k3s-image: &k3s-image
+  image: edge-sandbox-k3s:local
+  build:
+    context: ./sandbox/k3s
+
+services:
+  sandbox-tls:
+    build:
+      context: ./sandbox/tls
+    volumes:
+      - keycloak-tls:/tls
+    restart: "no"
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4.7
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_HTTPS_PORT: "8085"
+      KC_HTTP_ENABLED: "false"
+      KC_HOSTNAME: "https://localhost:8085"
+      KC_HOSTNAME_STRICT: "false"
+      KC_HTTPS_CERTIFICATE_FILE: "/etc/keycloak/tls/tls.crt"
+      KC_HTTPS_CERTIFICATE_KEY_FILE: "/etc/keycloak/tls/tls.key"
+      KC_HEALTH_ENABLED: "true"
+      KC_BOOTSTRAP_ADMIN_USERNAME: "admin"
+      KC_BOOTSTRAP_ADMIN_PASSWORD: "admin"
+    volumes:
+      - ./sandbox/keycloak/edge-realm.json:/opt/keycloak/data/import/edge-realm.json:ro
+      - keycloak-tls:/etc/keycloak/tls:ro
+    networks:
+      default:
+        # Fixed high address (outside Docker's low dynamic range) so no early
+        # started container can take it: Cilium/k3s use 172.30.0.250:6443.
+        ipv4_address: 172.30.0.250
+    depends_on:
+      sandbox-tls:
+        condition: service_completed_successfully
+    ports:
+      - "8085:8085" # Keycloak HTTPS public URL / OIDC issuer https://localhost:8085
+      - "8084:8084" # session-service listens here in Keycloak's network namespace
+      - "6443:6443" # k3s API listens here in Keycloak's network namespace (host debugging)
+    healthcheck:
+      # Management interface is HTTPS because Keycloak HTTPS is enabled. A TCP
+      # connect on the management port is sufficient for Compose readiness;
+      # k3s/session-service retry OIDC discovery if they start in the same tick.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9000"]
+      interval: 3s
+      timeout: 3s
+      retries: 60
+      start_period: 10s
+    restart: unless-stopped
+
+  k3s:
+    <<: *k3s-image
+    environment:
+      K3S_TOKEN: "sandbox-cluster-token"
+    # Official k3s image entrypoint is /bin/k3s; run the server directly.
+    command:
+      - "server"
+      - "--disable=traefik"
+      - "--disable=servicelb"
+      - "--disable-kube-proxy"
+      - "--flannel-backend=none"
+      - "--disable-network-policy"
+      # Stable node name so the persistent k3s-data volume reuses the same
+      # Node object when the container is recreated (default is container ID).
+      - "--node-name=edge-sandbox"
+      - "--write-kubeconfig=/output/kubeconfig.yaml"
+      - "--tls-san=keycloak"
+      - "--kube-apiserver-arg=oidc-issuer-url=https://localhost:8085/realms/edge"
+      - "--kube-apiserver-arg=oidc-ca-file=/etc/edge/keycloak/ca.crt"
+      - "--kube-apiserver-arg=oidc-client-id=edge-portal"
+      - "--kube-apiserver-arg=oidc-username-claim=preferred_username"
+      - "--kube-apiserver-arg=oidc-username-prefix=oidc:"
+      - "--kube-apiserver-arg=oidc-groups-claim=groups"
+      - "--kube-apiserver-arg=oidc-signing-algs=RS256"
+    privileged: true
+    tmpfs:
+      - /run
+      - /var/run
+    security_opt:
+      - label=disable
+    # Shares Keycloak's network namespace so the native kube-apiserver OIDC
+    # issuer URL https://localhost:8085/realms/edge is reachable, and so other
+    # Compose services can reach k3s at https://keycloak:6443.
+    network_mode: "service:keycloak"
+    volumes:
+      # Persist cluster state and pulled images across container restarts
+      # (`docker compose down -v` resets it).
+      - k3s-data:/var/lib/rancher/k3s
+      - sandbox-kubeconfig:/output
+      - keycloak-tls:/etc/edge/keycloak:ro
+    depends_on:
+      keycloak:
+        condition: service_healthy
+      sandbox-tls:
+        condition: service_completed_successfully
+    healthcheck:
+      # Bootstrap restarts the k3s container once after Cilium writes its CNI
+      # config; wait until the API is actually ready before starting bootstrap
+      # so that restart never races Compose's own container start.
+      test: ["CMD-SHELL", "kubectl --kubeconfig=/output/kubeconfig.yaml get --raw=/readyz >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+      start_period: 15s
+    restart: unless-stopped
+
+  k3s-bootstrap:
+    build:
+      context: .
+      dockerfile: sandbox/bootstrap/Dockerfile
+    environment:
+      K3S_CONTAINER: edge-platform-sandbox-k3s-1
+      KUBECONFIG_DIR: /kubeconfig
+      EXPECTED_NODES: "1"
+    volumes:
+      # Used only to build the controller image and load it into the k3s
+      # container's containerd store (docker cp/exec).
+      - /var/run/docker.sock:/var/run/docker.sock
+      - sandbox-kubeconfig:/kubeconfig
+    depends_on:
+      k3s:
+        condition: service_healthy
+    restart: "no"
+
+  sandbox-seed:
+    build:
+      context: .
+      dockerfile: sandbox/bootstrap/Dockerfile
+    entrypoint: ["bash", "/sandbox/seed.sh"]
+    volumes:
+      - sandbox-kubeconfig:/kubeconfig:ro
+    depends_on:
+      k3s-bootstrap:
+        condition: service_completed_successfully
+    restart: "no"
+
+  headlamp:
+    image: ghcr.io/headlamp-k8s/headlamp:v0.47.0
+    command: ["-kubeconfig=/kubeconfig/headlamp-config"]
+    volumes:
+      - sandbox-kubeconfig:/kubeconfig:ro
+    ports:
+      - "4466:4466"
+    depends_on:
+      k3s-bootstrap:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  session-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: session-service
+    # Shares Keycloak's network namespace: localhost:8085 is Keycloak for OIDC
+    # discovery/token/JWKS, and https://keycloak:6443 resolves to the k3s API
+    # in the same namespace. The Portal reaches it at http://keycloak:8084.
+    network_mode: "service:keycloak"
+    environment:
+      LISTEN_ADDR: ":8084"
+      OIDC_ISSUER: "https://localhost:8085/realms/edge"
+      SSL_CERT_FILE: "/certs/ca.crt"
+      OIDC_CLIENT_ID: "edge-portal"
+      OIDC_CLIENT_SECRET: "sandbox-secret"
+      OIDC_REDIRECT_URL: "${PORTAL_URL:-http://localhost:3000}/auth/callback"
+      OIDC_SCOPES: "openid"
+      POST_LOGIN_PATH: "/"
+      SECURE_COOKIES: "false"
+      ALLOW_INSECURE_ISSUER: "true"
+      KUBE_API_URL: "https://keycloak:6443"
+      KUBE_CA_FILE: "/kubeconfig/ca.crt"
+      KUBE_TOKEN_SOURCE: "access_token"
+    volumes:
+      - sandbox-kubeconfig:/kubeconfig:ro
+      - keycloak-tls:/certs:ro
+    depends_on:
+      keycloak:
+        condition: service_healthy
+      k3s-bootstrap:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  portal:
+    build:
+      context: ./portal
+    environment:
+      BACKEND_ORIGIN: "http://keycloak:8084"
+      HOSTNAME: "0.0.0.0"
+      PORT: "3000"
+    ports:
+      - "${PORTAL_PORT:-3000}:3000"
+    depends_on:
+      session-service:
+        condition: service_started
+      sandbox-seed:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+volumes:
+  k3s-data:
+  sandbox-kubeconfig:
+  keycloak-tls:
+
+networks:
+  default:
+    name: edge-platform-sandbox
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24

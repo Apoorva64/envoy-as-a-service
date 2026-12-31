@@ -1,0 +1,51 @@
+# Provider-specific profiles. Replace the illustrative AWS annotations with
+# the internal/external load balancer settings of the installed cloud
+# provider. The public class requests independent public endpoints; the
+# private class requests internal endpoints. Dedicated Gateway merging is
+# disabled for both classes.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata:
+  name: public-profile
+  namespace: envoy-gateway-system
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+  annotations:
+    argocd.argoproj.io/sync-wave: "-5"
+spec:
+  mergeGateways: false
+  provider:
+    type: Kubernetes
+    kubernetes:
+      envoyService:
+        type: LoadBalancer
+        annotations:
+          service.beta.kubernetes.io/aws-load-balancer-scheme: internet-facing
+      envoyDeployment:
+        replicas: 3
+      envoyPDB:
+        minAvailable: 2
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata:
+  name: private-profile
+  namespace: envoy-gateway-system
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+  annotations:
+    argocd.argoproj.io/sync-wave: "-5"
+spec:
+  mergeGateways: false
+  provider:
+    type: Kubernetes
+    kubernetes:
+      envoyService:
+        type: LoadBalancer
+        annotations:
+          # Example AWS internal scheme. Replace for GCP, Azure or on-premise.
+          service.beta.kubernetes.io/aws-load-balancer-scheme: internal
+      envoyDeployment:
+        replicas: 3
+      envoyPDB:
+        minAvailable: 2

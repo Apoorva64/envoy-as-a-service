@@ -1,0 +1,38 @@
+# Reference pin set for the Paris release. Qualify these versions and record
+# the tested image digests for the target provider before production. Do not
+# assume the latest upstream documentation describes the installed release.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: edge-platform-versions
+  namespace: edge-platform-system
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+    edge.example.com/component: release-pins
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+data:
+  versions.yaml: |
+    kubernetes: "v1.36.1"
+    gateway-api: "v1.5.1"
+    envoy-gateway: "v1.10.1"
+    kyverno: "v1.20.0"
+    cert-manager: "v1.22.0"
+    capsule: "v0.16.1"
+    argo-cd: "v3.6.7"
+    edge-platform-controller: "0.1.0"
+  qualification: |
+    Required API features:
+      - gateway.networking.k8s.io/v1 ListenerSet
+      - Gateway.spec.allowedListeners
+      - Envoy Gateway Backend CRD and ListenerSet parent routing with cross-namespace TLS delegation
+      - policies.kyverno.io/v1 ValidatingPolicy with CEL resource.Get/resource.List
+      - Kyverno admission webhook failurePolicy Fail for protected writes
+      - Capsule Tenant owner custom clusterRoles/additionalRoleBindings and user/group scope
+    Required provider integrations:
+      - Enforcing CNI with CiliumNetworkPolicy/CiliumClusterwideNetworkPolicy CRDs (reference policies use Cilium)
+      - Regional egress firewall/security group matching the approved origin egress policy
+      - Public and internal load balancer profiles
+      - cert-manager namespaced team Issuer/Certificate support (teams manage their own issuer credentials)
+    Record tested image digests and cluster/provider versions in the release ticket
+    before granting team writes.

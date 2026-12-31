@@ -1,0 +1,29 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: edge-disable-unreviewed-extensions
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+    edge.example.com/policy: team-controls
+spec:
+  validationActions: [Deny]
+  failurePolicy: Fail
+  evaluation:
+    background:
+      enabled: false
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - {key: capsule.clastix.io/tenant, operator: Exists}
+    resourceRules:
+      - apiGroups: ["gateway.networking.k8s.io"]
+        apiVersions: ["*"]
+        operations: [CREATE, UPDATE, DELETE]
+        resources: [grpcroutes, tlsroutes, tcproutes, udproutes, backendtlspolicies, referencegrants]
+      - apiGroups: ["gateway.envoyproxy.io"]
+        apiVersions: ["*"]
+        operations: [CREATE, UPDATE, DELETE]
+        resources: [envoypatchpolicies, envoyextensionpolicies, envoytrafficpolicies, securitypolicies, backendtrafficpolicies, clienttrafficpolicies, envoyproxies]
+  validations:
+    - expression: "false"
+      message: Alternative route kinds, ReferenceGrants, Envoy policies, patch objects and other unreviewed extensions are disabled in Tenant Namespaces until separately qualified.

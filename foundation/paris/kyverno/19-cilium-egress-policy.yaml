@@ -1,0 +1,40 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: edge-cilium-egress-policy
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+    edge.example.com/policy: team-controls
+spec:
+  validationActions: [Deny]
+  failurePolicy: Fail
+  evaluation:
+    background:
+      enabled: false
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - {key: capsule.clastix.io/tenant, operator: Exists}
+    resourceRules:
+      - apiGroups: ["cilium.io"]
+        apiVersions: ["v2"]
+        operations: [CREATE, UPDATE, DELETE]
+        resources: [ciliumnetworkpolicies]
+  variables:
+    - name: target
+      expression: >-
+        request.operation == 'DELETE' ? oldObject : object
+    - name: platformController
+      expression: >-
+        'edge-platform-operators' in request.userInfo.groups ||
+        request.userInfo.username == 'system:serviceaccount:argocd:argocd-application-controller' ||
+        request.userInfo.username == 'system:serviceaccount:edge-system:edge-platform-controller'
+  validations:
+    - expression: >-
+        variables.platformController ||
+        variables.target.metadata.name != 'edge-default-deny-egress'
+      message: >-
+        The controller-owned edge-default-deny-egress default-deny policy
+        (egress: [{}]) must remain present and unmodified. Teams may
+        create/edit/delete their own additional CiliumNetworkPolicy allow rules
+        in this Tenant Namespace.

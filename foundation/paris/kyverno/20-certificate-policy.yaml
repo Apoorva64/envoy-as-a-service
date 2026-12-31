@@ -1,0 +1,35 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: edge-certificate-policy
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+    edge.example.com/policy: team-controls
+spec:
+  validationActions: [Deny]
+  failurePolicy: Fail
+  evaluation:
+    background:
+      enabled: false
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - {key: capsule.clastix.io/tenant, operator: Exists}
+    resourceRules:
+      - apiGroups: ["cert-manager.io"]
+        apiVersions: ["*"]
+        operations: [CREATE, UPDATE]
+        resources: [certificates]
+  validations:
+    - expression: >-
+        has(object.spec.issuerRef) &&
+        has(object.spec.issuerRef.kind) &&
+        object.spec.issuerRef.kind == 'Issuer' &&
+        has(object.spec.issuerRef.name) &&
+        object.spec.issuerRef.name != '' &&
+        (!has(object.spec.issuerRef.group) || object.spec.issuerRef.group == 'cert-manager.io') &&
+        (!has(object.spec.issuerRef.namespace) || object.spec.issuerRef.namespace == object.metadata.namespace) &&
+        has(object.spec.secretName) &&
+        object.spec.secretName != '' &&
+        size(object.spec.secretName) <= 253
+      message: Certificates must use a local namespaced cert-manager Issuer (kind Issuer) that the team creates in this Tenant Namespace and a non-empty secretName for the TLS Secret referenced by the listener.

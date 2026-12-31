@@ -1,0 +1,17 @@
+# Tenant Namespaces created with only the Capsule Tenant label, as team Tenant
+# owners do. Capsule validates the Tenant quota, assigns the ownerReference and
+# binds the Tenant's custom roles and additionalRoleBindings. The in-cluster
+# Namespace initializer then derives protected metadata and baseline resources.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: retail-prod
+  labels:
+    capsule.clastix.io/tenant: retail
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: finance-prod
+  labels:
+    capsule.clastix.io/tenant: finance

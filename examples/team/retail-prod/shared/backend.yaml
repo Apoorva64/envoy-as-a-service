@@ -1,0 +1,16 @@
+# Apply the external origin Backend before its route. Destination reachability
+# and exposure must be approved by the administrator egress NetworkPolicy and
+# regional firewall.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: Backend
+metadata:
+  name: portal-origin
+  namespace: retail-prod
+spec:
+  endpoints:
+    - fqdn:
+        hostname: portal.origin.example.net
+        port: 443
+  tls:
+    sni: portal.origin.example.net
+    wellKnownCACertificates: System

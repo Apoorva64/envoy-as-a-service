@@ -1,0 +1,88 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: edge-forbid-team-workloads
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+    edge.example.com/policy: team-controls
+spec:
+  validationActions: [Deny]
+  failurePolicy: Fail
+  evaluation:
+    background:
+      enabled: false
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - {key: capsule.clastix.io/tenant, operator: Exists}
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: [CREATE, UPDATE, DELETE]
+        resources: [pods, pods/exec, pods/attach, pods/portforward, services, serviceaccounts, serviceaccounts/token]
+      - apiGroups: ["apps"]
+        apiVersions: ["*"]
+        operations: [CREATE, UPDATE, DELETE]
+        resources: [deployments, statefulsets, daemonsets, replicasets]
+      - apiGroups: ["batch"]
+        apiVersions: ["*"]
+        operations: [CREATE, UPDATE, DELETE]
+        resources: [jobs, cronjobs]
+      - apiGroups: ["discovery.k8s.io"]
+        apiVersions: ["v1"]
+        operations: [CREATE, UPDATE, DELETE]
+        resources: [endpointslices]
+      - apiGroups: ["rbac.authorization.k8s.io"]
+        apiVersions: ["*"]
+        operations: [CREATE, UPDATE, DELETE]
+        resources: [roles, rolebindings]
+      - apiGroups: ["policies.kyverno.io"]
+        apiVersions: ["*"]
+        operations: [CREATE, UPDATE, DELETE]
+        resources: [namespacedvalidatingpolicies, namespacedmutatingpolicies, namespacedgeneratingpolicies, namespacedimagevalidatingpolicies, namespaceddeletingpolicies, policyexceptions]
+  variables:
+    - name: target
+      expression: >-
+        request.operation == 'DELETE' ? oldObject : object
+    - name: platformController
+      expression: >-
+        'edge-platform-operators' in request.userInfo.groups ||
+        request.userInfo.username == 'system:serviceaccount:argocd:argocd-application-controller' ||
+        request.userInfo.username == 'system:serviceaccount:edge-system:edge-platform-controller' ||
+        request.userInfo.username.startsWith('system:serviceaccount:capsule-system:') ||
+        request.userInfo.username.startsWith('system:serviceaccount:capsule:')
+    - name: certManager
+      expression: request.userInfo.username == 'system:serviceaccount:cert-manager:cert-manager'
+    - name: envoyGateway
+      expression: request.userInfo.username == 'system:serviceaccount:envoy-gateway-system:envoy-gateway'
+    - name: kubeSystemController
+      expression: >-
+        request.userInfo.username in [
+          'system:kube-controller-manager',
+          'system:serviceaccount:kube-system:deployment-controller',
+          'system:serviceaccount:kube-system:replicaset-controller',
+          'system:serviceaccount:kube-system:endpointslice-controller',
+          'system:serviceaccount:kube-system:endpointslicemirroring-controller',
+          'system:serviceaccount:kube-system:generic-garbage-collector',
+          'system:serviceaccount:kube-system:service-account-controller'
+        ]
+  validations:
+    - expression: >-
+        (variables.platformController &&
+         (variables.target.kind == 'Role' || variables.target.kind == 'RoleBinding')) ||
+        variables.certManager ||
+        (variables.envoyGateway &&
+         variables.target.kind in ['ServiceAccount', 'Service', 'Deployment']) ||
+        (variables.kubeSystemController &&
+         variables.target.kind in ['ServiceAccount', 'Pod', 'ReplicaSet', 'EndpointSlice']) ||
+        (request.resource.resource == 'serviceaccounts' &&
+         request.subResource == 'token' &&
+         request.operation == 'CREATE' &&
+         request.userInfo.username.startsWith('system:node:'))
+      message: >-
+        Tenant Namespaces accept only Backend, ListenerSet, Gateway, HTTPRoute,
+        team Issuer/Certificate and Namespace Secret objects. Workloads,
+        Services, EndpointSlices, exec/token access, RBAC writes and policy
+        objects are forbidden except Capsule/platform/cert-manager controller
+        operations and Envoy Gateway/Kubernetes system controllers creating the
+        Gateway data-plane infrastructure in the Gateway's Namespace.

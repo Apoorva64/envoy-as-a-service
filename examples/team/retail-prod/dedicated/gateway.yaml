@@ -1,0 +1,25 @@
+# Apply with a listener Secret issued by your team-owned cert-manager Issuer
+# and Certificate (or your own TLS Secret). Point DNS at the Gateway status
+# addresses once Envoy Gateway programs the Gateway. Then apply the HTTPRoute.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: web
+  namespace: retail-prod
+spec:
+  gatewayClassName: edge-public
+  listeners:
+    - name: web
+      hostname: dedicated.example.com
+      protocol: HTTPS
+      port: 443
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: web-tls
+      allowedRoutes:
+        namespaces:
+          from: Same
+        kinds:
+          - kind: HTTPRoute

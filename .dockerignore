@@ -1,0 +1,10 @@
+.git
+bin
+docs
+examples
+observability
+optional
+Edge_Platform_Spec.md
+portal
+tests
+scripts

@@ -1,0 +1,24 @@
+# Sandbox substitutes for foundation/paris/clusterissuers.yaml. Production
+# uses environment-specific ACME/CA issuers with out-of-band Secrets; the
+# sandbox uses self-signed ClusterIssuers with the same names so the platform
+# base Certificates in edge-public-system/edge-private-system can actually be
+# issued by cert-manager without cloud credentials.
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: edge-public-acme
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+    edge.example.com/issuer: public-acme
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: edge-private-ca
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+    edge.example.com/issuer: private-ca
+spec:
+  selfSigned: {}

@@ -1,0 +1,16 @@
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: Backend
+metadata:
+  name: staff-origin
+  namespace: retail-prod
+spec:
+  endpoints:
+    - fqdn:
+        hostname: staff.origin.corp.example.net
+        port: 443
+  tls:
+    sni: staff.origin.corp.example.net
+    caCertificateRefs:
+      - group: ""
+        kind: ConfigMap
+        name: staff-origin-ca

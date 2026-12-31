@@ -1,0 +1,32 @@
+# Team-owned Issuer/Certificate for the dedicated Gateway listener. Replace
+# selfSigned with the team's ACME/CA Issuer as appropriate and point DNS for
+# dedicated.example.com at the dedicated Gateway status addresses.
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: web-issuer
+  namespace: retail-prod
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: web-tls
+  namespace: retail-prod
+spec:
+  secretName: web-tls
+  dnsNames:
+    - dedicated.example.com
+  issuerRef:
+    group: cert-manager.io
+    kind: Issuer
+    name: web-issuer
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
+  usages:
+    - server auth
+    - digital signature
+    - key encipherment

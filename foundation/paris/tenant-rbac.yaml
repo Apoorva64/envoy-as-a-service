@@ -1,0 +1,93 @@
+# Tenant-scoped ClusterRoles bound by Capsule owners/additionalRoleBindings in
+# every namespace of the Tenant. These deliberately replace Capsule's default
+# admin + namespace-deleter owner roles: teams manage edge routing, their own
+# cert-manager Issuers/Certificates, namespace Secrets (for issuer
+# credentials/TLS material) and CiliumNetworkPolicy egress allow rules for
+# dedicated Gateway proxies, but never workloads, Services, RBAC or status.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: edge-editor
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+rules:
+  - apiGroups: ["gateway.networking.k8s.io"]
+    resources: ["httproutes", "listenersets"]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: ["gateway.envoyproxy.io"]
+    resources: ["backends"]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: ["cert-manager.io"]
+    resources: ["issuers", "certificates"]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: ["cilium.io"]
+    resources: ["ciliumnetworkpolicies"]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [""]
+    resources: ["events"]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: edge-viewer
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+rules:
+  - apiGroups: ["cert-manager.io"]
+    resources: ["issuers", "certificates"]
+    verbs: [get, list, watch]
+  - apiGroups: ["gateway.envoyproxy.io"]
+    resources: ["backends"]
+    verbs: [get, list, watch]
+  - apiGroups: ["gateway.networking.k8s.io"]
+    resources: ["listenersets", "httproutes", "gateways"]
+    verbs: [get, list, watch]
+  - apiGroups: ["cilium.io"]
+    resources: ["ciliumnetworkpolicies"]
+    verbs: [get, list, watch]
+  - apiGroups: [""]
+    resources: ["events"]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: dedicated-gateway-editor
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+rules:
+  - apiGroups: ["gateway.networking.k8s.io"]
+    resources: ["gateways"]
+    verbs: [get, list, watch, create, update, patch, delete]
+---
+# Bound by Capsule additionalRoleBindings to kyverno/kyverno-admission-controller
+# in every Tenant Namespace. Namespace-scoped through the RoleBinding Capsule
+# creates; no Secret access.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: kyverno-edge-reader
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+rules:
+  - apiGroups: ["gateway.envoyproxy.io"]
+    resources: ["backends"]
+    verbs: [get, list, watch]
+  - apiGroups: ["gateway.networking.k8s.io"]
+    resources: ["gateways", "listenersets", "httproutes"]
+    verbs: [get, list, watch]
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    verbs: [get, list, watch]

@@ -1,0 +1,50 @@
+# Administrator-owned Capsule Tenant. Team groups are Tenant owners so they can
+# create Namespaces through Capsule self-service, but Capsule's default
+# admin/capsule-namespace-deleter owner roles are explicitly replaced by narrow
+# edge ClusterRoles. Owners cannot promote ServiceAccounts to owners.
+#
+# The Namespace name is the project identity; there is no project/environment
+# label. Tenant annotations are the authority for entitlements and allowed DNS
+# zones (plus optional discovery metadata). The Namespace initializer derives
+# protected Namespace metadata and baseline resources from this Tenant and the
+# regional policy; routing/TLS is managed by teams with Gateway API and their
+# own cert-manager Issuers/Certificates, and DNS points at Gateway addresses.
+apiVersion: capsule.clastix.io/v1beta2
+kind: Tenant
+metadata:
+  name: retail
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+    edge.example.com/region: paris
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+    argocd.argoproj.io/sync-options: Prune=confirm,Delete=confirm
+    edge.example.com/entitlements: "shared-public,shared-private,dedicated-public,dedicated-private"
+    edge.example.com/classes: "edge-public,edge-private"
+    edge.example.com/zones: "example.com,corp.example.com"
+    edge.example.com/features: "shared-public,shared-private,dedicated-public,dedicated-private,weighted-backends,request-timeouts"
+spec:
+  namespaceOptions:
+    quota: 20
+  permissions:
+    allowOwnerPromotion: false
+  owners:
+    - kind: Group
+      name: oidc:retail-portal-editors
+      clusterRoles:
+        - edge-editor
+    - kind: Group
+      name: oidc:retail-dedicated-editors
+      clusterRoles:
+        - dedicated-gateway-editor
+  additionalRoleBindings:
+    - clusterRoleName: edge-viewer
+      subjects:
+        - kind: Group
+          name: oidc:retail-portal-viewers
+          apiGroup: rbac.authorization.k8s.io
+    - clusterRoleName: kyverno-edge-reader
+      subjects:
+        - kind: ServiceAccount
+          name: kyverno-admission-controller
+          namespace: kyverno

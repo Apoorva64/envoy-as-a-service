@@ -1,0 +1,41 @@
+# Administrator-owned origin CA source template. The Namespace initializer
+# replicates this ConfigMap (same name and ca.crt data, with
+# edge.example.com/origin-ca=true) into every Namespace whose
+# capsule.clastix.io/tenant label is "retail", including team-created Namespaces.
+# Replace this illustrative public certificate with the production origin CA
+# bundle in a reviewed administrator change. No private key belongs here.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: staff-origin-ca
+  namespace: edge-platform-system
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+    edge.example.com/component: origin-trust
+    edge.example.com/origin-ca: "true"
+    edge.example.com/origin-ca-tenant: retail
+  annotations:
+    argocd.argoproj.io/sync-wave: "5"
+data:
+  ca.crt: |
+    -----BEGIN CERTIFICATE-----
+    MIIDhzCCAm+gAwIBAgIUUaTGHNruVkyt99tphg+Cn6Z8ft8wDQYJKoZIhvcNAQEL
+    BQAwUzE4MDYGA1UEAwwvc3RhZmYtb3JpZ2luLWNhIChleGFtcGxlIHBsYWNlaG9s
+    ZGVyIC0gcmVwbGFjZSkxFzAVBgNVBAoMDkV4YW1wbGUgUmV0YWlsMB4XDTI2MTIy
+    NzE0MjgxMFoXDTM2MTIyNDE0MjgxMFowUzE4MDYGA1UEAwwvc3RhZmYtb3JpZ2lu
+    LWNhIChleGFtcGxlIHBsYWNlaG9sZGVyIC0gcmVwbGFjZSkxFzAVBgNVBAoMDkV4
+    YW1wbGUgUmV0YWlsMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0iMH
+    H8fZGC1R+AYWFdJ/o40R+i3QxaSjBrITgUqolE9vawvVHpUA5fQXI9iyMkHSJ+gX
+    aeabpXw0iW/LLqwcpY4SzVNLyquL9kDCfKdsOEFTiU+yfCpfajipNzAEfG2RyVhE
+    neJ2uFjumK+lNeBBSo7bOWUluktEzyg/fglXCjG9SaYTMgAqxalz5kv9HW1MZ0OA
+    wpV1e78U93tYmc22xQZbPkm+x3bZu6+ctIWLFybrFKrevswRJxIHHjUOvtO6Eyb5
+    r6LbMnwVuhqwbs91q5yEpTaD6JTipuyxoV11TJthYyjMD+1XJ9xOTEXYn7j8qk4Q
+    zqfhqvjJtNyNHX+uEQIDAQABo1MwUTAdBgNVHQ4EFgQU9ZovkKU7+N+V9jGYuhif
+    K8zWT/swHwYDVR0jBBgwFoAU9ZovkKU7+N+V9jGYuhifK8zWT/swDwYDVR0TAQH/
+    BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOCAQEAnprEhLdI8n5NPaMPyLjvY2++niXC
+    us0OgO3IN3CAZZesoKulCEbHNXvWF4HGcmOuBHTEaOT9scVbnLtEyJVe+KLASFGn
+    p5hKMc6vnI1poEpFR324+1FhFgoy/WbfZSksMEu/V63XfG2hL+0+tGtitqp8Z3zo
+    cuSY+Y3ytXcsr9xH4kEfNY2THSupjAcr2R7+8X6DO4A189AyU0UUqhdNoigA0Cki
+    vKBp0G+6Q4kfjy0gjcJx4OtWdwNfFn/2nkukFrmF78Yx4VAUJwQseP32kdHpT60u
+    Bil7JurMTZALgPQzppllZZEdxfvVakQ+D9NKB2qwXzLFBhRkddVo3I1Z2Q==
+    -----END CERTIFICATE-----

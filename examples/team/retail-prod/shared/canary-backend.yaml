@@ -1,0 +1,13 @@
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: Backend
+metadata:
+  name: portal-origin-canary
+  namespace: retail-prod
+spec:
+  endpoints:
+    - fqdn:
+        hostname: portal-canary.origin.example.net
+        port: 443
+  tls:
+    sni: portal-canary.origin.example.net
+    wellKnownCACertificates: System

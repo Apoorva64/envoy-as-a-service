@@ -1,0 +1,17 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: edge-platform-controller
+  labels:
+    app.kubernetes.io/name: edge-platform-controller
+    app.kubernetes.io/part-of: edge-platform
+  annotations:
+    argocd.argoproj.io/sync-wave: "-35"
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: edge-platform-controller
+subjects:
+  - kind: ServiceAccount
+    name: edge-platform-controller
+    namespace: edge-system

@@ -1,0 +1,66 @@
+# Disposable-cluster fixture representing the Namespace initializer's derived
+# output for a team-created Namespace. Applied before policies because the
+# admission smoke cluster does not run the platform Namespace controller.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: retail-prod
+  labels:
+    capsule.clastix.io/tenant: retail
+    edge.example.com/organization: retail
+    edge.example.com/region: paris
+    edge.example.com/shared-public: "true"
+    edge.example.com/shared-private: "true"
+    edge.example.com/dedicated-public: "true"
+    edge.example.com/dedicated-private: "true"
+  annotations:
+    edge.example.com/metadata-ready: "true"
+    edge.example.com/zones: "example.com,corp.example.com"
+    edge.example.com/classes: "edge-public,edge-private"
+    edge.example.com/features: "shared-public,shared-private,dedicated-public,dedicated-private,weighted-backends,request-timeouts"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: staff-origin-ca
+  namespace: retail-prod
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+    edge.example.com/origin-ca: "true"
+data:
+  ca.crt: |
+    -----BEGIN CERTIFICATE-----
+    PLACEHOLDER-TEST-CA
+    -----END CERTIFICATE-----
+---
+# Capsule additionalRoleBindings normally creates this binding in every Tenant
+# Namespace from the Tenant manifest. The smoke cluster does not run Capsule.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: kyverno-edge-reader
+  namespace: retail-prod
+subjects:
+  - kind: ServiceAccount
+    name: kyverno-admission-controller
+    namespace: kyverno
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: kyverno-edge-reader
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: edge-default-deny-egress
+  namespace: retail-prod
+  labels:
+    app.kubernetes.io/managed-by: edge-namespace-initializer
+    edge.example.com/namespace: retail-prod
+spec:
+  endpointSelector:
+    matchExpressions:
+      - key: gateway.envoyproxy.io/owning-gateway-name
+        operator: Exists
+  egress:
+    - {}

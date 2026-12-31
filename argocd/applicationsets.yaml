@@ -1,0 +1,96 @@
+# Administrator ApplicationSets. They read only the trusted platform Git
+# repository. Team-created Namespaces, Backends, ListenerSets, HTTPRoutes, dedicated Gateways,
+# controller-managed Certificates and controller-created Namespace baseline
+# resources are never added to these Applications.
+#
+# Automatic pruning is disabled and preserveResourcesOnDeletion protects
+# Tenants, Namespaces and shared infrastructure from accidental deletion.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: edge-foundations
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  syncPolicy:
+    preserveResourcesOnDeletion: true
+    applicationsSync: create-update
+  generators:
+    - git:
+        repoURL: https://git.example.com/platform/edge.git
+        revision: HEAD
+        directories:
+          - path: foundation/*
+  template:
+    metadata:
+      name: 'edge-foundation-{{.path.basename}}'
+      labels:
+        app.kubernetes.io/part-of: edge-platform
+        edge.example.com/repository-path: '{{.path.path}}'
+    spec:
+      project: edge-platform
+      source:
+        repoURL: https://git.example.com/platform/edge.git
+        targetRevision: HEAD
+        path: '{{.path.path}}'
+        kustomize: {}
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: edge-platform-system
+      syncPolicy:
+        automated:
+          selfHeal: true
+          prune: false
+        syncOptions:
+          - Prune=false
+          - ApplyOutOfSyncOnly=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: edge-tenants
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  syncPolicy:
+    preserveResourcesOnDeletion: true
+    applicationsSync: create-update
+  generators:
+    - git:
+        repoURL: https://git.example.com/platform/edge.git
+        revision: HEAD
+        directories:
+          - path: tenants/*/*
+  template:
+    metadata:
+      name: 'edge-tenant-{{.path.basename}}'
+      labels:
+        app.kubernetes.io/part-of: edge-platform
+        edge.example.com/repository-path: '{{.path.path}}'
+    spec:
+      project: edge-platform
+      source:
+        repoURL: https://git.example.com/platform/edge.git
+        targetRevision: HEAD
+        path: '{{.path.path}}'
+        kustomize: {}
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: edge-platform-system
+      syncPolicy:
+        automated:
+          selfHeal: true
+          prune: false
+        syncOptions:
+          - Prune=false
+          - ApplyOutOfSyncOnly=true

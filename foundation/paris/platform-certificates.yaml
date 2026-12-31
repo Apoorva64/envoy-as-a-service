@@ -1,0 +1,53 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: platform-public-cert
+  namespace: edge-public-system
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+    edge.example.com/role: platform-listener
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  secretName: platform-public-tls
+  dnsNames:
+    - health.edge.example.com
+  issuerRef:
+    group: cert-manager.io
+    kind: ClusterIssuer
+    name: edge-public-acme
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
+  usages:
+    - server auth
+    - digital signature
+    - key encipherment
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: platform-private-cert
+  namespace: edge-private-system
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+    edge.example.com/role: platform-listener
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  secretName: platform-private-tls
+  dnsNames:
+    - health.edge.corp.example.com
+  issuerRef:
+    group: cert-manager.io
+    kind: ClusterIssuer
+    name: edge-private-ca
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
+  usages:
+    - server auth
+    - digital signature
+    - key encipherment

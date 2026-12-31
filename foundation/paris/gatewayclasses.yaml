@@ -1,0 +1,37 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+  name: edge-public
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+    edge.example.com/exposure: public
+    edge.example.com/entitlement: dedicated-public
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  controllerName: gateway.envoyproxy.io/gatewayclass-controller
+  description: Public exposure for shared listeners and dedicated Gateways
+  parametersRef:
+    group: gateway.envoyproxy.io
+    kind: EnvoyProxy
+    name: public-profile
+    namespace: envoy-gateway-system
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+  name: edge-private
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+    edge.example.com/exposure: private
+    edge.example.com/entitlement: dedicated-private
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  controllerName: gateway.envoyproxy.io/gatewayclass-controller
+  description: Internal exposure for shared listeners and dedicated Gateways
+  parametersRef:
+    group: gateway.envoyproxy.io
+    kind: EnvoyProxy
+    name: private-profile
+    namespace: envoy-gateway-system

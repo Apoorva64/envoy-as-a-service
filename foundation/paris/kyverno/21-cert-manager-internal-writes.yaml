@@ -1,0 +1,31 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: edge-cert-manager-internal-writes
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+    edge.example.com/policy: team-controls
+spec:
+  validationActions: [Deny]
+  failurePolicy: Fail
+  evaluation:
+    background:
+      enabled: false
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - {key: capsule.clastix.io/tenant, operator: Exists}
+    resourceRules:
+      - apiGroups: ["cert-manager.io"]
+        apiVersions: ["*"]
+        operations: [CREATE, UPDATE, DELETE]
+        resources: [certificaterequests, orders, challenges]
+  variables:
+    - name: trusted
+      expression: >-
+        'edge-platform-operators' in request.userInfo.groups ||
+        request.userInfo.username == 'system:serviceaccount:argocd:argocd-application-controller' ||
+        request.userInfo.username == 'system:serviceaccount:cert-manager:cert-manager'
+  validations:
+    - expression: variables.trusted
+      message: CertificateRequests, Orders and Challenges are cert-manager internal resources and may not be written by teams.

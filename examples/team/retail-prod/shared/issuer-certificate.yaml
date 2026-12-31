@@ -1,0 +1,34 @@
+# The team owns its cert-manager Issuer and Certificate and creates the TLS
+# Secret referenced by its ListenerSet. The selfSigned issuer is a structural
+# example; replace it with your team's ACME/CA Issuer and complete its DNS-01 or
+# HTTP-01 solver credentials as needed. Teams point their own DNS record at the
+# shared Gateway status address; the platform does not manage DNS.
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: portal-issuer
+  namespace: retail-prod
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: portal-tls
+  namespace: retail-prod
+spec:
+  secretName: retail-prod-portal-tls
+  dnsNames:
+    - portal.example.com
+  issuerRef:
+    group: cert-manager.io
+    kind: Issuer
+    name: portal-issuer
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
+  usages:
+    - server auth
+    - digital signature
+    - key encipherment

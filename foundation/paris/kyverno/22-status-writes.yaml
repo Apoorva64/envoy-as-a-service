@@ -1,0 +1,43 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: edge-status-writes
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+    edge.example.com/policy: team-controls
+spec:
+  validationActions: [Deny]
+  failurePolicy: Fail
+  evaluation:
+    background:
+      enabled: false
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - {key: capsule.clastix.io/tenant, operator: Exists}
+    resourceRules:
+      - apiGroups: ["gateway.networking.k8s.io"]
+        apiVersions: ["*"]
+        operations: [UPDATE]
+        resources: [gateways/status, listenersets/status, httproutes/status]
+      - apiGroups: ["gateway.envoyproxy.io"]
+        apiVersions: ["*"]
+        operations: [UPDATE]
+        resources: [backends/status]
+      - apiGroups: ["cert-manager.io"]
+        apiVersions: ["*"]
+        operations: [UPDATE]
+        resources: [certificates/status, issuers/status]
+  variables:
+    - name: trustedAdmin
+      expression: "'edge-platform-operators' in request.userInfo.groups"
+    - name: envoyGateway
+      expression: request.userInfo.username == 'system:serviceaccount:envoy-gateway-system:envoy-gateway'
+    - name: certManager
+      expression: request.userInfo.username == 'system:serviceaccount:cert-manager:cert-manager'
+  validations:
+    - expression: >-
+        variables.trustedAdmin ||
+        (object.kind in ['Gateway', 'ListenerSet', 'HTTPRoute', 'Backend'] && variables.envoyGateway) ||
+        (object.kind in ['Certificate', 'Issuer'] && variables.certManager)
+      message: Status subresources are controller-owned; team identities cannot write Gateway, ListenerSet, HTTPRoute, Backend, Certificate or Issuer status.

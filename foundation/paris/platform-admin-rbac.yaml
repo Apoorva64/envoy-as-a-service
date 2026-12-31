@@ -1,0 +1,93 @@
+# Platform administrator access used by the Portal admin interface and
+# kubectl/API admin automation. Bind the group to the real IdP admin group;
+# oidc:edge-platform-admins is the reference placeholder. Platform admins use
+# their own short-lived OIDC/bearer credential, never a shared kubeconfig.
+#
+# No Secret, RBAC, workload, Namespace-delete or GatewayClass/EnvoyProxy write
+# access is granted. Writes are limited to Tenants and ConfigMaps in
+# edge-platform-system for origin CA bundles. Shared Gateways, GatewayClasses
+# and shared-pool egress remain GitOps/kubectl administrator-owned.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: edge-platform-admin
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+rules:
+  - apiGroups: ["capsule.clastix.io"]
+    resources: ["tenants"]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [""]
+    resources: ["namespaces"]
+    verbs: [get, list, watch]
+  - apiGroups: [""]
+    resources: ["resourcequotas", "events"]
+    verbs: [get, list, watch]
+  - apiGroups: ["gateway.envoyproxy.io"]
+    resources: ["backends"]
+    verbs: [get, list, watch]
+  - apiGroups: ["cert-manager.io"]
+    resources: ["issuers", "certificates"]
+    verbs: [get, list, watch]
+  - apiGroups: ["gateway.networking.k8s.io"]
+    resources: ["gatewayclasses", "listenersets", "gateways", "httproutes"]
+    verbs: [get, list, watch]
+  - apiGroups: ["cilium.io"]
+    resources: ["ciliumnetworkpolicies"]
+    verbs: [get, list, watch]
+  - apiGroups: ["authentication.k8s.io"]
+    resources: ["selfsubjectreviews"]
+    verbs: [create]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: edge-platform-admins
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: edge-platform-admin
+subjects:
+  - kind: Group
+    name: oidc:edge-platform-admins
+    apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: edge-platform-admin-config
+  namespace: edge-platform-system
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+rules:
+  # Origin CA source ConfigMaps. The Portal admin API restricts writes to
+  # certificate-only ca.crt ConfigMaps in edge-platform-system.
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    verbs: [get, list, watch, create, update, patch, delete]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: edge-platform-admins
+  namespace: edge-platform-system
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: edge-platform-admin-config
+subjects:
+  - kind: Group
+    name: oidc:edge-platform-admins
+    apiGroup: rbac.authorization.k8s.io

@@ -1,0 +1,28 @@
+# Cilium LB IPAM + L2 announcements assign and advertise a distinct address for
+# each Envoy Gateway LoadBalancer Service (shared-public, shared-private and
+# dedicated Gateways) on the sandbox Compose network 172.30.0.0/24. k3s
+# ServiceLB is disabled so Cilium owns LoadBalancer IP allocation.
+apiVersion: cilium.io/v2
+kind: CiliumLoadBalancerIPPool
+metadata:
+  name: edge-sandbox
+spec:
+  blocks:
+    - start: 172.30.0.200
+      stop: 172.30.0.220
+---
+apiVersion: cilium.io/v2alpha1
+kind: CiliumL2AnnouncementPolicy
+metadata:
+  name: edge-sandbox
+spec:
+  loadBalancerIPs: true
+  externalIPs: true
+  interfaces:
+    - "^eth0$"
+  nodeSelector:
+    matchExpressions:
+      - key: kubernetes.io/os
+        operator: In
+        values:
+          - linux

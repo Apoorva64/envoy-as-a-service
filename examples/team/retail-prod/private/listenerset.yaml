@@ -1,0 +1,24 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: ListenerSet
+metadata:
+  name: staff
+  namespace: retail-prod
+spec:
+  parentRef:
+    name: shared-private
+    namespace: edge-private-system
+  listeners:
+    - name: retail-prod-staff
+      hostname: staff.corp.example.com
+      port: 443
+      protocol: HTTPS
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: retail-prod-staff-tls
+      allowedRoutes:
+        namespaces:
+          from: Same
+        kinds:
+          - kind: HTTPRoute

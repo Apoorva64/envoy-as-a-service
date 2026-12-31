@@ -1,0 +1,89 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: edge-namespace-metadata
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+    edge.example.com/policy: team-controls
+spec:
+  validationActions: [Deny]
+  failurePolicy: Fail
+  evaluation:
+    background:
+      enabled: false
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - {key: capsule.clastix.io/tenant, operator: Exists}
+    resourceRules:
+      - apiGroups: ["edge.example.com"]
+        apiVersions: ["v1alpha1"]
+        operations: [CREATE, UPDATE]
+        resources: [domains]
+      - apiGroups: ["gateway.networking.k8s.io"]
+        apiVersions: ["v1"]
+        operations: [CREATE, UPDATE]
+        resources: [gateways, listenersets, httproutes]
+      - apiGroups: ["gateway.envoyproxy.io"]
+        apiVersions: ["v1alpha1"]
+        operations: [CREATE, UPDATE]
+        resources: [backends]
+  variables:
+    - name: trustedController
+      expression: >-
+        'edge-platform-operators' in request.userInfo.groups ||
+        request.userInfo.username == 'system:serviceaccount:edge-system:edge-platform-controller' ||
+        request.userInfo.username == 'system:serviceaccount:envoy-gateway-system:envoy-gateway'
+    - name: oldLabels
+      expression: >-
+        request.operation == 'CREATE' ? {} : oldObject.metadata.?labels.orValue({})
+    - name: newLabels
+      expression: object.metadata.?labels.orValue({})
+  validations:
+    - expression: >-
+        variables.trustedController ||
+        object.metadata.?ownerReferences.orValue([]).size() == 0
+      message: Owner references are controller-managed and must not be set on team-owned edge resources.
+    - expression: >-
+        variables.trustedController ||
+        (request.operation == 'CREATE' ?
+          object.metadata.?finalizers.orValue([]).size() == 0 :
+          oldObject.metadata.?finalizers.orValue([]) == object.metadata.?finalizers.orValue([]))
+      message: Finalizers on team-owned edge resources are controller-managed and cannot be tampered with.
+    - expression: >-
+        object.metadata.?annotations.orValue({}).all(k,
+          k in [
+            'kubectl.kubernetes.io/last-applied-configuration',
+            'argocd.argoproj.io/tracking-id',
+            'argocd.argoproj.io/sync-wave',
+            'argocd.argoproj.io/sync-options',
+            'argocd.argoproj.io/compare-options',
+            'argocd.argoproj.io/hook',
+            'argocd.argoproj.io/hook-delete-policy',
+            'meta.helm.sh/release-name',
+            'meta.helm.sh/release-namespace'
+          ])
+      message: Only allowlisted tooling annotations are permitted on edge resources; arbitrary annotations can inject controller-specific behavior.
+    - expression: >-
+        variables.trustedController ||
+        (variables.newLabels.all(k,
+           k == 'capsule.clastix.io/managed-by' ||
+           k == 'projectcapsule.dev/tenant' ||
+           !(k.startsWith('edge.example.com/') ||
+             k.startsWith('capsule.clastix.io/') ||
+             k.startsWith('gateway.networking.k8s.io/') ||
+             k.startsWith('gateway.envoyproxy.io/') ||
+             k.startsWith('pod-security.kubernetes.io/') ||
+             k.startsWith('kubernetes.io/') ||
+             k.startsWith('rbac.authorization.k8s.io/'))) &&
+         (request.operation == 'CREATE' ||
+          variables.oldLabels.all(k,
+            !(k.startsWith('edge.example.com/') ||
+              k.startsWith('capsule.clastix.io/') ||
+              k.startsWith('gateway.networking.k8s.io/') ||
+              k.startsWith('gateway.envoyproxy.io/') ||
+              k.startsWith('pod-security.kubernetes.io/') ||
+              k.startsWith('kubernetes.io/') ||
+              k.startsWith('rbac.authorization.k8s.io/')) ||
+            (k in variables.newLabels && variables.newLabels[k] == variables.oldLabels[k]))))
+      message: Platform label namespaces are protected; teams may only manage their own non-reserved labels (Capsule-managed labels are allowed).

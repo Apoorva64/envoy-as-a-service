@@ -1,0 +1,19 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../config/rbac
+  - ../../config/manager
+  - namespaces.yaml
+  - envoy-gateway-config.yaml
+  - envoy-gateway-rbac.yaml
+  - envoyproxies.yaml
+  - gatewayclasses.yaml
+  - clusterissuers.yaml
+  - platform-certificates.yaml
+  - shared-gateways.yaml
+  - components/versions.yaml
+  - tenant-rbac.yaml
+  - platform-admin-rbac.yaml
+  - kyverno-rbac.yaml
+  - kyverno
+  - network/cilium-egress.yaml

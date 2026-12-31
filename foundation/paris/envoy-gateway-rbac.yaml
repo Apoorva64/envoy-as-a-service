@@ -1,0 +1,52 @@
+# Envoy Gateway GatewayNamespace deployment mode creates Envoy proxy
+# Deployments, Services, ServiceAccounts, ConfigMaps and PodDisruptionBudgets in
+# each Gateway's namespace, so its controller needs cluster-wide infrastructure
+# management plus TokenReview access for projected proxy service-account tokens.
+# These rules match the Envoy Gateway Helm chart's
+# gateway-helm-cluster-infra-manager ClusterRole for v1.10.1; the namespaced
+# eg-gateway-helm-infra-manager Role from the install manifest remains for the
+# controller namespace.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: eg-gateway-helm-cluster-infra-manager
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+  annotations:
+    argocd.argoproj.io/sync-wave: "-10"
+rules:
+  - apiGroups: [""]
+    resources: ["serviceaccounts", "services", "configmaps"]
+    verbs: [create, get, list, delete, deletecollection, patch, watch]
+  - apiGroups: ["apps"]
+    resources: ["deployments", "daemonsets"]
+    verbs: [create, get, list, delete, deletecollection, patch, watch]
+  - apiGroups: ["autoscaling"]
+    resources: ["horizontalpodautoscalers"]
+    verbs: [create, get, list, delete, deletecollection, patch, watch]
+  - apiGroups: ["policy"]
+    resources: ["poddisruptionbudgets"]
+    verbs: [create, get, list, delete, deletecollection, patch, watch]
+  - apiGroups: ["certificates.k8s.io"]
+    resources: ["clustertrustbundles"]
+    verbs: [list, get, watch]
+  - apiGroups: ["authentication.k8s.io"]
+    resources: ["tokenreviews"]
+    verbs: [create]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: eg-gateway-helm-cluster-infra-manager
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+  annotations:
+    argocd.argoproj.io/sync-wave: "-10"
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: eg-gateway-helm-cluster-infra-manager
+subjects:
+  - kind: ServiceAccount
+    name: envoy-gateway
+    namespace: envoy-gateway-system

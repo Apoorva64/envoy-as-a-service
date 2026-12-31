@@ -1,0 +1,124 @@
+# Administrator-owned egress policy for the shared Gateways, plus a cluster-wide
+# deny override for forbidden internal destinations.
+#
+# Dedicated Gateway egress is team-managed: the Namespace initializer creates an
+# default-deny CiliumNetworkPolicy (edge-default-deny-egress, egress: [{}])
+# selecting Envoy proxy pods in every Tenant Namespace. Teams add their own
+# CiliumNetworkPolicy objects in their Namespace (for example to allow cluster
+# DNS and approved origin FQDNs). The empty default allows no egress until the
+# team adds an allow policy.
+#
+# Shared Gateways live in platform namespaces and one proxy serves multiple
+# Tenants; a namespaced team CiliumNetworkPolicy cannot select that proxy.
+# Shared-pool allowlists therefore remain administrator-managed below. Use a
+# dedicated Gateway when a team needs to own its egress policy.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: edge-shared-public-egress
+  namespace: edge-public-system
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+  annotations:
+    argocd.argoproj.io/sync-wave: "10"
+spec:
+  endpointSelector:
+    matchLabels:
+      gateway.envoyproxy.io/owning-gateway-name: shared-public
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+    # Allow Envoy proxy xDS control-plane connections to Envoy Gateway.
+    - toServices:
+        - k8sService:
+            namespace: envoy-gateway-system
+            serviceName: envoy-gateway
+      toPorts:
+        - ports:
+            - port: "18000"
+              protocol: TCP
+    # Approved public origins for the shared public pool.
+    - toFQDNs:
+        - matchName: portal.origin.example.net
+        - matchName: portal-canary.origin.example.net
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: edge-shared-private-egress
+  namespace: edge-private-system
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+  annotations:
+    argocd.argoproj.io/sync-wave: "10"
+spec:
+  endpointSelector:
+    matchLabels:
+      gateway.envoyproxy.io/owning-gateway-name: shared-private
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+    # Allow Envoy proxy xDS control-plane connections to Envoy Gateway.
+    - toServices:
+        - k8sService:
+            namespace: envoy-gateway-system
+            serviceName: envoy-gateway
+      toPorts:
+        - ports:
+            - port: "18000"
+              protocol: TCP
+    # Approved private origins for the shared private pool.
+    - toFQDNs:
+        - matchName: staff.origin.corp.example.net
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+---
+# Deny destinations that must never be reachable even if a team policy or DNS
+# answer permits them. CIDRs below are environment placeholders: replace the
+# cluster service, pod, node, API/management and platform ingress networks with
+# the real regional values before production writes are enabled.
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: edge-proxy-forbidden-destinations
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+  annotations:
+    argocd.argoproj.io/sync-wave: "10"
+spec:
+  endpointSelector:
+    matchExpressions:
+      - key: gateway.envoyproxy.io/owning-gateway-name
+        operator: Exists
+  egressDeny:
+    - toCIDRSet:
+        - cidr: 127.0.0.0/8          # loopback
+        - cidr: 169.254.0.0/16       # link-local and cloud metadata
+        - cidr: 10.96.0.0/12         # example cluster Service CIDR
+        - cidr: 10.244.0.0/16        # example cluster Pod CIDR
+        - cidr: 10.0.0.0/24          # example cluster node/API network
+        - cidr: "::1/128"
+        - cidr: "fe80::/10"
+        - cidr: "fc00::/7"

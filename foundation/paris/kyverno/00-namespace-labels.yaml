@@ -1,0 +1,81 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: edge-protect-namespace-labels
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+    edge.example.com/policy: platform-controls
+spec:
+  validationActions: [Deny]
+  failurePolicy: Fail
+  evaluation:
+    background:
+      enabled: false
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: [CREATE, UPDATE, DELETE]
+        resources: [namespaces]
+  variables:
+    - name: trusted
+      expression: >-
+        'edge-platform-operators' in request.userInfo.groups ||
+        request.userInfo.username == 'system:serviceaccount:argocd:argocd-application-controller' ||
+        request.userInfo.username == 'system:serviceaccount:argocd:argocd-applicationset-controller' ||
+        request.userInfo.username == 'system:serviceaccount:edge-system:edge-platform-controller'
+    - name: oldLabels
+      expression: >-
+        request.operation == 'CREATE' ? {} : oldObject.metadata.?labels.orValue({})
+    - name: newLabels
+      expression: >-
+        request.operation == 'DELETE' ? {} : object.metadata.?labels.orValue({})
+    - name: oldAnnotations
+      expression: >-
+        request.operation == 'CREATE' ? {} : oldObject.metadata.?annotations.orValue({})
+    - name: newAnnotations
+      expression: >-
+        request.operation == 'DELETE' ? {} : object.metadata.?annotations.orValue({})
+  validations:
+    - expression: >-
+        variables.trusted ||
+        (request.operation == 'CREATE' ?
+          ('capsule.clastix.io/tenant' in variables.newLabels &&
+           variables.newLabels['capsule.clastix.io/tenant'] != '' &&
+           variables.newLabels.all(k,
+             !k.startsWith('edge.example.com/') &&
+             !k.startsWith('pod-security.kubernetes.io/') &&
+             !k.startsWith('gateway.networking.k8s.io/') &&
+             !k.startsWith('gateway.envoyproxy.io/') &&
+             !k.startsWith('rbac.authorization.k8s.io/') &&
+             (!k.startsWith('kubernetes.io/') || k == 'kubernetes.io/metadata.name') &&
+             (!k.startsWith('capsule.clastix.io/') || k == 'capsule.clastix.io/tenant')) &&
+           variables.newAnnotations.all(k, !k.startsWith('edge.example.com/')))
+          :
+          (variables.oldLabels.all(k,
+             !(k.startsWith('edge.example.com/') || k.startsWith('capsule.clastix.io/')) ||
+             (k in variables.newLabels && variables.newLabels[k] == variables.oldLabels[k])) &&
+           variables.newLabels.all(k,
+             !(k.startsWith('edge.example.com/') || k.startsWith('capsule.clastix.io/')) ||
+             (k in variables.oldLabels && variables.oldLabels[k] == variables.newLabels[k])) &&
+           variables.oldAnnotations.all(k,
+             !k.startsWith('edge.example.com/') ||
+             (k in variables.newAnnotations && variables.newAnnotations[k] == variables.oldAnnotations[k])) &&
+           variables.newAnnotations.all(k,
+             !k.startsWith('edge.example.com/') ||
+             (k in variables.oldAnnotations && variables.oldAnnotations[k] == variables.newAnnotations[k]))))
+      message: >-
+        Team Tenant owners may create a Tenant Namespace with only the capsule.clastix.io/tenant label;
+        platform administrators/controller alone may set or change edge.example.com labels and annotations.
+    - expression: >-
+        request.operation != 'DELETE' ||
+        variables.trusted ||
+        !('capsule.clastix.io/tenant' in variables.oldLabels)
+      message: Tenant Namespaces may only be deleted by platform administrators or automation.
+    - expression: >-
+        request.operation != 'DELETE' ||
+        variables.trusted ||
+        !(object.metadata.name in
+          ['edge-public-system', 'edge-private-system', 'edge-platform-system',
+           'edge-platform-registry', 'edge-system'])
+      message: Platform and shared Gateway namespaces may only be deleted by platform administrators.

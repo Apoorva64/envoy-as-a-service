@@ -1,0 +1,82 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: edge-backend-origin
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+    edge.example.com/policy: team-controls
+spec:
+  validationActions: [Deny]
+  failurePolicy: Fail
+  evaluation:
+    background:
+      enabled: false
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - {key: capsule.clastix.io/tenant, operator: Exists}
+    resourceRules:
+      - apiGroups: ["gateway.envoyproxy.io"]
+        apiVersions: ["v1alpha1"]
+        operations: [CREATE, UPDATE]
+        resources: [backends]
+  variables:
+    - name: configmaps
+      expression: >-
+        dyn(resource.List("v1", "configmaps", object.metadata.namespace).items)
+    - name: routes
+      expression: >-
+        dyn(resource.List("gateway.networking.k8s.io/v1", "httproutes", object.metadata.namespace).items)
+  validations:
+    - expression: >-
+        object.spec.all(k, k in ['type', 'endpoints', 'tls']) &&
+        (!has(object.spec.type) || object.spec.type == 'Endpoints') &&
+        has(object.spec.endpoints) &&
+        size(object.spec.endpoints) == 1 &&
+        object.spec.endpoints.all(e,
+          e.all(k, k in ['fqdn']) &&
+          has(e.fqdn) &&
+          e.fqdn.all(k, k in ['hostname', 'port']) &&
+          has(e.fqdn.hostname) &&
+          size(e.fqdn.hostname) <= 253 &&
+          e.fqdn.hostname.matches('^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$') &&
+          !e.fqdn.hostname.matches('^([0-9]{1,3}\\.){3}[0-9]{1,3}$') &&
+          has(e.fqdn.port) && e.fqdn.port > 0 && e.fqdn.port <= 65535)
+      message: Backend must contain exactly one static FQDN endpoint with a valid DNS hostname and port. Raw IPs, sockets, KubernetesService, DynamicResolver, fallback, zones and unapproved fields are forbidden.
+    - expression: >-
+        has(object.spec.tls) &&
+        object.spec.tls.all(k, k in ['caCertificateRefs', 'wellKnownCACertificates', 'insecureSkipVerify', 'sni']) &&
+        (!has(object.spec.tls.insecureSkipVerify) || object.spec.tls.insecureSkipVerify == false) &&
+        has(object.spec.tls.sni) &&
+        has(object.spec.endpoints) &&
+        size(object.spec.endpoints) == 1 &&
+        object.spec.endpoints.all(e,
+          has(e.fqdn) && object.spec.tls.sni == e.fqdn.hostname) &&
+        ((object.spec.tls.?wellKnownCACertificates.orValue('') == 'System' &&
+          (!has(object.spec.tls.caCertificateRefs) || size(object.spec.tls.caCertificateRefs) == 0)) ||
+         ((!has(object.spec.tls.wellKnownCACertificates) || object.spec.tls.wellKnownCACertificates == '') &&
+          has(object.spec.tls.caCertificateRefs) &&
+          size(object.spec.tls.caCertificateRefs) == 1 &&
+          object.spec.tls.caCertificateRefs.all(r,
+            r.all(k, k in ['group', 'kind', 'name']) &&
+            (!has(r.group) || r.group == '') &&
+            (!has(r.kind) || r.kind == 'ConfigMap') &&
+            has(r.name) &&
+            variables.configmaps.exists(cm,
+              cm.metadata.name == r.name &&
+              ('edge.example.com/origin-ca' in cm.metadata.?labels.orValue({}) ?
+                cm.metadata.?labels.orValue({})['edge.example.com/origin-ca'] == 'true' : false)))))
+      message: >-
+        Backend requires TLS with fixed SNI equal to the endpoint FQDN, verification enabled,
+        and exactly one approved trust source: System or one local CA ConfigMap labelled
+        edge.example.com/origin-ca=true. Secret references, insecureSkipVerify, auto-SNI and
+        extra TLS fields are forbidden.
+    - expression: >-
+        request.operation == 'CREATE' || object.spec == oldObject.spec
+      message: Backend destination and TLS settings are immutable; replace with a new Backend name and update the route.
+    - expression: >-
+        request.operation != 'CREATE' ||
+        !variables.routes.exists(r,
+          r.spec.?rules.orValue([]).exists(rule,
+            rule.?backendRefs.orValue([]).exists(b, b.name == object.metadata.name)))
+      message: A Backend name cannot be reused while an HTTPRoute still references it.

@@ -1,0 +1,27 @@
+# Capsule Helm values for the sandbox. Tenant groups use the oidc:-prefixed
+# group names emitted by Keycloak into the native k3s OIDC group claim. system:masters and platform-admin
+# groups are Capsule administrators so bootstrap/provisioning can create
+# Tenant Namespaces; team namespaces still use only the Capsule Tenant label.
+manager:
+  options:
+    users:
+      - kind: Group
+        name: oidc:retail-portal-editors
+      - kind: Group
+        name: oidc:retail-dedicated-editors
+      - kind: Group
+        name: oidc:retail-portal-viewers
+      - kind: Group
+        name: oidc:finance-portal-editors
+      - kind: Group
+        name: oidc:edge-platform-admins
+    administrators:
+      - kind: Group
+        name: system:masters
+      - kind: Group
+        name: oidc:edge-platform-admins
+      - kind: Group
+        name: edge-platform-operators
+    forceTenantPrefix: false
+    allowServiceAccountPromotion: false
+    protectedNamespaceRegex: ""

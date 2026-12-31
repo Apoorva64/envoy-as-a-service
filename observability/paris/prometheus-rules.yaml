@@ -1,0 +1,56 @@
+# Optional Prometheus Operator rules for the Paris region. Metric names for
+# Envoy Gateway / provider telemetry vary by installed release and must be
+# validated against the actual metrics pipeline during qualification. The
+# certificate rules use standard cert-manager metrics.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: edge-platform-paris
+  namespace: edge-platform-system
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: edge-platform.certificates
+      rules:
+        - alert: EdgeCertificateExpiringSoon
+          expr: >-
+            (certmanager_certificate_expiration_timestamp_seconds - time()) < 21 * 86400
+          for: 1h
+          labels:
+            severity: warning
+            edge_component: certificate
+          annotations:
+            summary: Edge certificate expires within 21 days
+            description: >-
+              Certificate {{ $labels.namespace }}/{{ $labels.name }} expires in
+              {{ $value | humanizeDuration }}. Investigate renewal and DNS-01/CA
+              issuer health before expiry.
+        - alert: EdgeCertificateExpiringCritical
+          expr: >-
+            (certmanager_certificate_expiration_timestamp_seconds - time()) < 7 * 86400
+          for: 15m
+          labels:
+            severity: critical
+            edge_component: certificate
+          annotations:
+            summary: Edge certificate expires within 7 days
+            description: >-
+              Certificate {{ $labels.namespace }}/{{ $labels.name }} expires in
+              {{ $value | humanizeDuration }}. Page the platform on-call.
+    - name: edge-platform.control-plane
+      rules:
+        - alert: EdgePlatformControllerDown
+          expr: up{job=~".*edge-platform-controller.*"} == 0
+          for: 5m
+          labels:
+            severity: critical
+            edge_component: domain-controller
+          annotations:
+            summary: Edge platform controller metrics target is down
+            description: >-
+              No platform controller metrics target has been up for 5 minutes.
+              Existing proxy traffic may continue, but new claims and
+              reconciliation are delayed. Verify the controller ServiceMonitor
+              job label matches this rule during qualification.

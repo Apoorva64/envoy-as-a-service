@@ -1,0 +1,294 @@
+# Sandbox demo objects. They are created directly (as admin bootstrap) so the
+# Portal has realistic data; team users can edit/delete them through the Portal
+# under their own RBAC.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: Backend
+metadata:
+  name: portal-origin
+  namespace: retail-prod
+spec:
+  endpoints:
+    - fqdn: {hostname: portal.origin.example.net, port: 443}
+  tls: {sni: portal.origin.example.net, wellKnownCACertificates: System}
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: Backend
+metadata:
+  name: portal-origin-canary
+  namespace: retail-prod
+spec:
+  endpoints:
+    - fqdn: {hostname: portal-canary.origin.example.net, port: 443}
+  tls: {sni: portal-canary.origin.example.net, wellKnownCACertificates: System}
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: Backend
+metadata:
+  name: dedicated-origin
+  namespace: retail-prod
+spec:
+  endpoints:
+    - fqdn: {hostname: dedicated.origin.example.net, port: 443}
+  tls: {sni: dedicated.origin.example.net, wellKnownCACertificates: System}
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: Backend
+metadata:
+  name: staff-origin
+  namespace: retail-prod
+spec:
+  endpoints:
+    - fqdn: {hostname: staff.origin.corp.example.net, port: 443}
+  tls:
+    sni: staff.origin.corp.example.net
+    caCertificateRefs:
+      - {group: "", kind: ConfigMap, name: staff-origin-ca}
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: Backend
+metadata:
+  name: finance-origin
+  namespace: finance-prod
+spec:
+  endpoints:
+    - fqdn: {hostname: finance.origin.example.net, port: 443}
+  tls: {sni: finance.origin.example.net, wellKnownCACertificates: System}
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata: {name: portal-issuer, namespace: retail-prod}
+spec: {selfSigned: {}}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata: {name: portal-tls, namespace: retail-prod}
+spec:
+  secretName: retail-prod-portal-tls
+  dnsNames: [portal.example.com]
+  issuerRef: {group: cert-manager.io, kind: Issuer, name: portal-issuer}
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata: {name: web-issuer, namespace: retail-prod}
+spec: {selfSigned: {}}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata: {name: web-tls, namespace: retail-prod}
+spec:
+  secretName: web-tls
+  dnsNames: [dedicated.example.com]
+  issuerRef: {group: cert-manager.io, kind: Issuer, name: web-issuer}
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata: {name: staff-issuer, namespace: retail-prod}
+spec: {selfSigned: {}}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata: {name: staff-tls, namespace: retail-prod}
+spec:
+  secretName: retail-prod-staff-tls
+  dnsNames: [staff.corp.example.com]
+  issuerRef: {group: cert-manager.io, kind: Issuer, name: staff-issuer}
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata: {name: finance-issuer, namespace: finance-prod}
+spec: {selfSigned: {}}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata: {name: finance-tls, namespace: finance-prod}
+spec:
+  secretName: finance-prod-tls
+  dnsNames: [finance.example.com]
+  issuerRef: {group: cert-manager.io, kind: Issuer, name: finance-issuer}
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: ListenerSet
+metadata: {name: portal, namespace: retail-prod}
+spec:
+  parentRef: {name: shared-public, namespace: edge-public-system}
+  listeners:
+    - name: retail-prod-portal
+      hostname: portal.example.com
+      port: 443
+      protocol: HTTPS
+      tls:
+        mode: Terminate
+        certificateRefs: [{kind: Secret, name: retail-prod-portal-tls}]
+      allowedRoutes:
+        namespaces: {from: Same}
+        kinds: [{kind: HTTPRoute}]
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: ListenerSet
+metadata: {name: staff, namespace: retail-prod}
+spec:
+  parentRef: {name: shared-private, namespace: edge-private-system}
+  listeners:
+    - name: retail-prod-staff
+      hostname: staff.corp.example.com
+      port: 443
+      protocol: HTTPS
+      tls:
+        mode: Terminate
+        certificateRefs: [{kind: Secret, name: retail-prod-staff-tls}]
+      allowedRoutes:
+        namespaces: {from: Same}
+        kinds: [{kind: HTTPRoute}]
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: ListenerSet
+metadata: {name: finance, namespace: finance-prod}
+spec:
+  parentRef: {name: shared-public, namespace: edge-public-system}
+  listeners:
+    - name: finance-prod-finance
+      hostname: finance.example.com
+      port: 443
+      protocol: HTTPS
+      tls:
+        mode: Terminate
+        certificateRefs: [{kind: Secret, name: finance-prod-tls}]
+      allowedRoutes:
+        namespaces: {from: Same}
+        kinds: [{kind: HTTPRoute}]
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata: {name: web, namespace: retail-prod}
+spec:
+  gatewayClassName: edge-public
+  listeners:
+    - name: web
+      hostname: dedicated.example.com
+      port: 443
+      protocol: HTTPS
+      tls:
+        mode: Terminate
+        certificateRefs: [{kind: Secret, name: web-tls}]
+      allowedRoutes:
+        namespaces: {from: Same}
+        kinds: [{kind: HTTPRoute}]
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata: {name: shared-main, namespace: retail-prod}
+spec:
+  parentRefs:
+    - {group: gateway.networking.k8s.io, kind: ListenerSet, name: portal, sectionName: retail-prod-portal}
+  hostnames: [portal.example.com]
+  rules:
+    - matches: [{path: {type: PathPrefix, value: /}}]
+      timeouts: {request: 15s}
+      backendRefs:
+        - {group: gateway.envoyproxy.io, kind: Backend, name: portal-origin, weight: 90}
+        - {group: gateway.envoyproxy.io, kind: Backend, name: portal-origin-canary, weight: 10}
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata: {name: staff-route, namespace: retail-prod}
+spec:
+  parentRefs:
+    - {group: gateway.networking.k8s.io, kind: ListenerSet, name: staff, sectionName: retail-prod-staff}
+  hostnames: [staff.corp.example.com]
+  rules:
+    - matches: [{path: {type: PathPrefix, value: /}}]
+      backendRefs:
+        - {group: gateway.envoyproxy.io, kind: Backend, name: staff-origin, weight: 100}
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata: {name: web-route, namespace: retail-prod}
+spec:
+  parentRefs:
+    - {name: web, sectionName: web}
+  hostnames: [dedicated.example.com]
+  rules:
+    - matches: [{path: {type: PathPrefix, value: /}}]
+      timeouts: {request: 20s}
+      backendRefs:
+        - {group: gateway.envoyproxy.io, kind: Backend, name: dedicated-origin, weight: 100}
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata: {name: finance-main, namespace: finance-prod}
+spec:
+  parentRefs:
+    - {group: gateway.networking.k8s.io, kind: ListenerSet, name: finance, sectionName: finance-prod-finance}
+  hostnames: [finance.example.com]
+  rules:
+    - matches: [{path: {type: PathPrefix, value: /}}]
+      backendRefs:
+        - {group: gateway.envoyproxy.io, kind: Backend, name: finance-origin, weight: 100}
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata: {name: web-egress, namespace: retail-prod}
+spec:
+  endpointSelector:
+    matchLabels: {gateway.envoyproxy.io/owning-gateway-name: web}
+  egress:
+    - toEndpoints:
+        - matchLabels: {"k8s:io.kubernetes.pod.namespace": kube-system, "k8s-app": kube-dns}
+      toPorts:
+        - ports: [{port: "53", protocol: UDP}, {port: "53", protocol: TCP}]
+    # Allow Envoy proxy xDS control-plane connections to Envoy Gateway.
+    - toServices:
+        - k8sService:
+            namespace: envoy-gateway-system
+            serviceName: envoy-gateway
+      toPorts:
+        - ports:
+            - port: "18000"
+              protocol: TCP
+    - toFQDNs:
+        - matchName: dedicated.origin.example.net
+      toPorts:
+        - ports: [{port: "443", protocol: TCP}]
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata: {name: shared-public-egress, namespace: edge-public-system}
+spec:
+  endpointSelector:
+    matchLabels: {gateway.envoyproxy.io/owning-gateway-name: shared-public}
+  egress:
+    # Allow Envoy proxy xDS control-plane connections to Envoy Gateway.
+    - toServices:
+        - k8sService:
+            namespace: envoy-gateway-system
+            serviceName: envoy-gateway
+      toPorts:
+        - ports:
+            - port: "18000"
+              protocol: TCP
+    - toFQDNs:
+        - matchName: portal.origin.example.net
+        - matchName: portal-canary.origin.example.net
+      toPorts:
+        - ports: [{port: "443", protocol: TCP}]
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata: {name: shared-private-egress, namespace: edge-private-system}
+spec:
+  endpointSelector:
+    matchLabels: {gateway.envoyproxy.io/owning-gateway-name: shared-private}
+  egress:
+    # Allow Envoy proxy xDS control-plane connections to Envoy Gateway.
+    - toServices:
+        - k8sService:
+            namespace: envoy-gateway-system
+            serviceName: envoy-gateway
+      toPorts:
+        - ports:
+            - port: "18000"
+              protocol: TCP
+    - toFQDNs:
+        - matchName: staff.origin.corp.example.net
+      toPorts:
+        - ports: [{port: "443", protocol: TCP}]

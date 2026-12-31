@@ -1,0 +1,17 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - 00-namespace-labels.yaml
+  - 01-protected-admin-config.yaml
+  - 11-listenerset.yaml
+  - 12-dedicated-gateway.yaml
+  - 13-httproute-parent.yaml
+  - 14-httproute-rules.yaml
+  - 15-backend.yaml
+  - 16-namespace-metadata.yaml
+  - 17-extensions.yaml
+  - 18-forbidden-team-resources.yaml
+  - 19-cilium-egress-policy.yaml
+  - 20-certificate-policy.yaml
+  - 21-cert-manager-internal-writes.yaml
+  - 22-status-writes.yaml

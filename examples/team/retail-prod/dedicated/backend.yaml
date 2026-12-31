@@ -1,0 +1,13 @@
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: Backend
+metadata:
+  name: dedicated-origin
+  namespace: retail-prod
+spec:
+  endpoints:
+    - fqdn:
+        hostname: dedicated.origin.example.net
+        port: 443
+  tls:
+    sni: dedicated.origin.example.net
+    wellKnownCACertificates: System

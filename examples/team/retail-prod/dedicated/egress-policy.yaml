@@ -1,0 +1,40 @@
+# Team-owned egress allow rules for the dedicated Gateway proxy. The controller
+# creates edge-default-deny-egress with egress: [{}] (one empty default-deny rule) in the Namespace, so no
+# egress (including DNS) is allowed until the team adds a CiliumNetworkPolicy.
+# Shared Gateways use administrator-managed policies in their platform
+# namespaces instead; use a dedicated Gateway when the team owns egress policy.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: web-egress
+  namespace: retail-prod
+spec:
+  endpointSelector:
+    matchLabels:
+      gateway.envoyproxy.io/owning-gateway-name: web
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+    # Allow Envoy proxy xDS control-plane connections to Envoy Gateway.
+    - toServices:
+        - k8sService:
+            namespace: envoy-gateway-system
+            serviceName: envoy-gateway
+      toPorts:
+        - ports:
+            - port: "18000"
+              protocol: TCP
+    - toFQDNs:
+        - matchName: dedicated.origin.example.net
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

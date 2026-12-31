@@ -1,0 +1,40 @@
+# Environment-specific issuers. The Secrets referenced here are created by
+# the platform operator outside Git and are never exposed to project teams.
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: edge-public-acme
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+    edge.example.com/issuer: public-acme
+  annotations:
+    argocd.argoproj.io/sync-wave: "-5"
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    email: edge-platform@example.com
+    privateKeySecretRef:
+      name: edge-public-acme-account-key
+    solvers:
+      - dns01:
+          route53:
+            region: eu-west-3
+            accessKeyIDSecretRef:
+              name: edge-public-acme-route53
+              key: access-key-id
+            secretAccessKeySecretRef:
+              name: edge-public-acme-route53
+              key: secret-access-key
+---
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: edge-private-ca
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+    edge.example.com/issuer: private-ca
+  annotations:
+    argocd.argoproj.io/sync-wave: "-5"
+spec:
+  ca:
+    secretName: edge-private-ca-key-pair
