@@ -17,28 +17,7 @@ Envoy Gateway/Kubernetes supports this capability, but current Tenant policy doe
 
 ## Target configuration / design
 
-```yaml
-# Available today: per-request timeout on HTTPRoute (1-60 seconds)
-apiVersion: gateway.networking.k8s.io/v1
-kind: HTTPRoute
-metadata:
-  name: shared-main
-  namespace: retail-prod
-spec:
-  parentRefs:
-    - group: gateway.networking.k8s.io
-      kind: ListenerSet
-      name: portal
-      sectionName: retail-prod-portal
-  hostnames: [portal.example.com]
-  rules:
-    - timeouts:
-        request: 15s
-      backendRefs:
-        - group: gateway.envoyproxy.io
-          kind: Backend
-          name: portal-origin
-```
+**No applyable manifest exists in this repository for Connection overload protection.** The target implementation is **Envoy overload manager**. Envoy Gateway does not expose the Envoy overload-manager thresholds as a Tenant or BackendTrafficPolicy field. Platform admins can tune bootstrap/overload settings through EnvoyProxy/EnvoyPatchPolicy after qualification; no manifest is deployed here.
 
 ## Guardrails and enablement
 

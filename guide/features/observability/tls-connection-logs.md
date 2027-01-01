@@ -17,16 +17,7 @@ Envoy Gateway/Kubernetes supports this capability, but current Tenant policy doe
 
 ## Target configuration / design
 
-```bash
-# Current repository observability overlay (requires Prometheus Operator CRDs)
-kubectl apply -k observability/paris
-
-# Check controller metrics endpoint if scraped
-curl -s http://<controller-pod>:8080/metrics | head
-```
-
-`observability/paris/README.md` describes wiring Envoy Gateway metrics, logs and
-traces and redacting credentials/cookies in the telemetry pipeline.
+**No applyable manifest exists in this repository for TLS connection logs.** The target implementation is **Envoy / Loki**. No TLS access-log/telemetry pipeline is deployed; configure EnvoyProxy telemetry and redact sensitive fields at the platform layer.
 
 ## Guardrails and enablement
 

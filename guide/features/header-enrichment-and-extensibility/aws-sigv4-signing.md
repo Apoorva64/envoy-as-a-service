@@ -17,26 +17,7 @@ This capability is not implemented in this repository yet; it is a roadmap/targe
 
 ## Target configuration / design
 
-```yaml
-# Platform-admin target configuration: EnvoyExtensionPolicy is platform-owned;
-# current Kyverno edge-disable-unreviewed-extensions denies it in Tenant Namespaces.
-apiVersion: gateway.envoyproxy.io/v1alpha1
-kind: EnvoyExtensionPolicy
-metadata:
-  name: portal-ext-proc
-  namespace: retail-prod
-spec:
-  targetRefs:
-    - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: shared-main
-  extProc:
-    - backendRefs:
-        - group: ""
-          kind: Service
-          name: portal-ext-proc
-          port: 9000
-```
+**No applyable manifest exists in this repository for AWS SigV4 signing.** The target implementation is **Envoy signing filter**. No SigV4 signing filter/extension is configured or deployed in this repository; an Envoy HTTP filter/WASM module must be installed by the platform.
 
 ## Guardrails and enablement
 

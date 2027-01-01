@@ -5,7 +5,7 @@
 **Platform implementation:** Endpoint weights  
 **Status:** **Limited / constrained**
 
-This capability works today but is constrained by the current platform policy, UI or Orphan/scope rules; review the limitations below before relying on it.
+This capability is partial or constrained in this repository: some parts work through platform-admin primitives, built-in defaults or repository workflows, while full self-service or automation is not provided. Review the limitations below before relying on it.
 
 ## How this maps to this platform
 
@@ -15,34 +15,9 @@ The catalogue maps **Weighted individual endpoints** to **Endpoint weights** (AW
 
 This is available with the constraints described above; review admission policy and Portal behavior before relying on it.
 
-## Configuration example
+## Target configuration / design
 
-```yaml
-# Available today: weighted Backends in an HTTPRoute
-apiVersion: gateway.networking.k8s.io/v1
-kind: HTTPRoute
-metadata:
-  name: shared-main
-  namespace: retail-prod
-spec:
-  parentRefs:
-    - group: gateway.networking.k8s.io
-      kind: ListenerSet
-      name: portal
-      sectionName: retail-prod-portal
-  hostnames:
-    - portal.example.com
-  rules:
-    - backendRefs:
-        - group: gateway.envoyproxy.io
-          kind: Backend
-          name: portal-origin
-          weight: 90
-        - group: gateway.envoyproxy.io
-          kind: Backend
-          name: portal-origin-canary
-          weight: 10
-```
+**Limited:** Backend has exactly one endpoint under current Kyverno policy, so per-endpoint weights cannot be expressed inside one Backend. Use HTTPRoute `backendRefs[].weight` across multiple Backends (both in the same Namespace) to approximate weighted targets.
 
 ## Guardrails and enablement
 

@@ -17,16 +17,7 @@ This capability is not implemented in this repository yet; it is a roadmap/targe
 
 ## Target configuration / design
 
-```bash
-# Current repository observability overlay (requires Prometheus Operator CRDs)
-kubectl apply -k observability/paris
-
-# Check controller metrics endpoint if scraped
-curl -s http://<controller-pod>:8080/metrics | head
-```
-
-`observability/paris/README.md` describes wiring Envoy Gateway metrics, logs and
-traces and redacting credentials/cookies in the telemetry pipeline.
+**No applyable manifest exists in this repository for Per-security-policy metrics.** The target implementation is **Envoy filter metrics**. No security-policy metrics pipeline is deployed.
 
 ## Guardrails and enablement
 

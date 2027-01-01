@@ -18,24 +18,28 @@ This capability is not implemented in this repository yet; it is a roadmap/targe
 ## Target configuration / design
 
 ```yaml
-# Platform-admin target example: SecurityPolicy CORS/CSRF are supported by
-# Envoy Gateway but SecurityPolicy is currently denied in Tenant Namespaces.
+# Platform-admin target configuration (shared Gateway / platform namespace).
+# Current Kyverno policy denies this resource kind in Tenant Namespaces; a
+# platform administrator must qualify and apply it through reviewed GitOps.
+# Target only: requires a platform GeoIP database/extension; not deployed in the sandbox.
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: SecurityPolicy
 metadata:
-  name: portal-cors
-  namespace: retail-prod
+  name: shared-public-geo-deny
+  namespace: edge-public-system
 spec:
   targetRefs:
     - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: shared-main
-  cors:
-    allowOrigins:
-      - type: Exact
-        value: https://portal.example.com
-    allowMethods: [GET, POST]
-    allowHeaders: [Authorization, Content-Type]
+      kind: Gateway
+      name: shared-public
+  authorization:
+    defaultAction: Allow
+    rules:
+      - action: Deny
+        principal:
+          clientIPGeoLocations:
+            - country: RU
+            - country: KP
 ```
 
 ## Guardrails and enablement

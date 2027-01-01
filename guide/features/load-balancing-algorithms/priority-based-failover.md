@@ -18,11 +18,22 @@ This capability is not implemented in this repository yet; it is a roadmap/targe
 ## Target configuration / design
 
 ```yaml
-# Available today: weighted Backends in an HTTPRoute
+# Platform-admin target configuration. Current Kyverno policy
+# edge-httproute-rules denies this route filter/match in Tenant Namespaces;
+# qualify it before enabling for tenants.
+# Platform-admin target: attach an HTTPRouteFilter BackendPriority via backendRef filters.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: HTTPRouteFilter
+metadata:
+  name: primary-priority
+  namespace: retail-prod
+spec:
+  backendPriority: 0
+---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
-  name: shared-main
+  name: priority-route
   namespace: retail-prod
 spec:
   parentRefs:
@@ -33,15 +44,25 @@ spec:
   hostnames:
     - portal.example.com
   rules:
-    - backendRefs:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
         - group: gateway.envoyproxy.io
           kind: Backend
           name: portal-origin
-          weight: 90
+          weight: 100
+          filters:
+            - type: ExtensionRef
+              extensionRef:
+                group: gateway.envoyproxy.io
+                kind: HTTPRouteFilter
+                name: primary-priority
         - group: gateway.envoyproxy.io
           kind: Backend
           name: portal-origin-canary
-          weight: 10
+          weight: 100
 ```
 
 ## Guardrails and enablement

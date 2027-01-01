@@ -53,7 +53,7 @@ API clients may send an explicit Kubernetes bearer token:
 
 ```bash
 export EDGE=https://portal.paris.edge.example.com
-export TOKEN="$(your-oidc-or-serviceaccount-token-command)"
+export TOKEN="..." # short-lived Kubernetes bearer token (OIDC access token or ServiceAccount token)
 
 curl -sS -H "Authorization: Bearer $TOKEN" "$EDGE/api/v1/me"
 curl -sS -H "Authorization: Bearer $TOKEN" \

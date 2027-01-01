@@ -5,7 +5,7 @@
 **Platform implementation:** Backend configuration  
 **Status:** **Limited / constrained**
 
-This capability works today but is constrained by the current platform policy, UI or Orphan/scope rules; review the limitations below before relying on it.
+This capability is partial or constrained in this repository: some parts work through platform-admin primitives, built-in defaults or repository workflows, while full self-service or automation is not provided. Review the limitations below before relying on it.
 
 ## How this maps to this platform
 
@@ -15,21 +15,25 @@ The catalogue maps **Backend protocol selection** to **Backend configuration** (
 
 This is available with the constraints described above; review admission policy and Portal behavior before relying on it.
 
-## Configuration example
+## Target configuration / design
 
 ```yaml
+# Platform-admin target; Tenant policy allows only type/endpoints/tls fields.
+# Platform-admin target: appProtocols is not in the Tenant Backend allowlist (Kyverno 15).
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: Backend
 metadata:
-  name: portal-origin
-  namespace: retail-prod
+  name: ws-origin
+  namespace: edge-public-system
 spec:
   endpoints:
     - fqdn:
-        hostname: portal.origin.example.net
+        hostname: ws.origin.example.net
         port: 443
+  appProtocols:
+    - gateway.envoyproxy.io/wss
   tls:
-    sni: portal.origin.example.net
+    sni: ws.origin.example.net
     wellKnownCACertificates: System
 ```
 

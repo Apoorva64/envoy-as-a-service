@@ -18,32 +18,32 @@ Envoy Gateway/Kubernetes supports this capability, but current Tenant policy doe
 ## Target configuration / design
 
 ```yaml
-# Platform-admin example only: current Kyverno edge-httproute-rules denies
-# route.filters in Tenant Namespaces until this capability is qualified.
-apiVersion: gateway.networking.k8s.io/v1
-kind: HTTPRoute
+# Platform-admin target configuration (shared Gateway / platform namespace).
+# Current Kyverno policy denies this resource kind in Tenant Namespaces; a
+# platform administrator must qualify and apply it through reviewed GitOps.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
 metadata:
-  name: shared-main
-  namespace: retail-prod
+  name: shared-public-error-pages
+  namespace: edge-public-system
 spec:
-  parentRefs:
+  targetRefs:
     - group: gateway.networking.k8s.io
-      kind: ListenerSet
-      name: portal
-      sectionName: retail-prod-portal
-  hostnames:
-    - portal.example.com
-  rules:
-    - filters:
-        - type: RequestHeaderModifier
-          requestHeaderModifier:
-            set:
-              - name: X-Edge-Route
-                value: portal
-      backendRefs:
-        - group: gateway.envoyproxy.io
-          kind: Backend
-          name: portal-origin
+      kind: Gateway
+      name: shared-public
+  responseOverride:
+    - match:
+        statusCodes:
+          - type: Range
+            range:
+              start: 500
+              end: 599
+      response:
+        statusCode: 503
+        contentType: text/html
+        body:
+          type: Inline
+          inline: "<html><body><h1>Temporary error</h1></body></html>"
 ```
 
 ## Guardrails and enablement

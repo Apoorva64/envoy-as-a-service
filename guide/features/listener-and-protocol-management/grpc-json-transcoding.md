@@ -18,30 +18,26 @@ This capability is not implemented in this repository yet; it is a roadmap/targe
 ## Target configuration / design
 
 ```yaml
-apiVersion: gateway.networking.k8s.io/v1
-kind: ListenerSet
+# Platform-admin target configuration (shared Gateway / platform namespace).
+# Current Kyverno policy denies this resource kind in Tenant Namespaces; a
+# platform administrator must qualify and apply it through reviewed GitOps.
+# Platform-admin target: Envoy Gateway v1.10.1 supports gRPC-JSON transcoding
+# through HTTPRouteFilter referencing a protobuf descriptor ConfigMap.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: HTTPRouteFilter
 metadata:
-  name: portal
-  namespace: retail-prod
+  name: grpc-json
+  namespace: edge-public-system
 spec:
-  parentRef:
-    name: shared-public
-    namespace: edge-public-system
-  listeners:
-    - name: retail-prod-portal
-      hostname: portal.example.com
-      port: 443
-      protocol: HTTPS
-      tls:
-        mode: Terminate
-        certificateRefs:
-          - kind: Secret
-            name: retail-prod-portal-tls
-      allowedRoutes:
-        namespaces:
-          from: Same
-        kinds:
-          - kind: HTTPRoute
+  grpcJSONTranscoder:
+    protoDescriptor:
+      valueRef:
+        group: ""
+        kind: ConfigMap
+        name: grpc-descriptor
+    services:
+      - example.v1.Orders
+    convertGRPCStatus: true
 ```
 
 ## Guardrails and enablement

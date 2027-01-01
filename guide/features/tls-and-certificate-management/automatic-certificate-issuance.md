@@ -39,9 +39,15 @@ spec:
     group: cert-manager.io
     kind: Issuer
     name: portal-issuer
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
+  usages:
+    - server auth
+    - digital signature
+    - key encipherment
 ```
-
-Check `kubectl get certificate -n retail-prod portal-tls` or the Portal Certificates status.
 
 ## Guardrails and enablement
 

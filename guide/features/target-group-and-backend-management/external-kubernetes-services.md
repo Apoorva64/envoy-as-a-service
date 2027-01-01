@@ -21,15 +21,15 @@ This is available through the team-facing Portal/API and Kubernetes resources de
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: Backend
 metadata:
-  name: portal-origin
+  name: eks-origin
   namespace: retail-prod
 spec:
   endpoints:
     - fqdn:
-        hostname: portal.origin.example.net
+        hostname: ingress.origin.example.net
         port: 443
   tls:
-    sni: portal.origin.example.net
+    sni: ingress.origin.example.net
     wellKnownCACertificates: System
 ```
 

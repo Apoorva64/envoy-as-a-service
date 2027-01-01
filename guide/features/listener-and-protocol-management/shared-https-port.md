@@ -18,6 +18,7 @@ This is available through the team-facing Portal/API and Kubernetes resources de
 ## Configuration example
 
 ```yaml
+# One shared 443 listener; hostname/SNI selects the ListenerSet tenant.
 apiVersion: gateway.networking.k8s.io/v1
 kind: ListenerSet
 metadata:
@@ -25,6 +26,8 @@ metadata:
   namespace: retail-prod
 spec:
   parentRef:
+    group: gateway.networking.k8s.io
+    kind: Gateway
     name: shared-public
     namespace: edge-public-system
   listeners:

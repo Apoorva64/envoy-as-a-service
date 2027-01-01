@@ -18,16 +18,18 @@ This is available through the team-facing Portal/API and Kubernetes resources de
 ## Configuration example
 
 ```yaml
+# Dedicated public Gateway (Stage class edge-public). A shared public listener is
+# created with a ListenerSet attached to shared-public in edge-public-system.
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
-  name: web
+  name: public-web
   namespace: retail-prod
 spec:
   gatewayClassName: edge-public
   listeners:
     - name: web
-      hostname: dedicated.example.com
+      hostname: public.example.com
       port: 443
       protocol: HTTPS
       tls:
@@ -41,8 +43,6 @@ spec:
         kinds:
           - kind: HTTPRoute
 ```
-
-Verify with `kubectl get gateway -n retail-prod web -o yaml` or the Portal Gateways tab; status conditions show `Accepted`/`Programmed` and addresses.
 
 ## Guardrails and enablement
 

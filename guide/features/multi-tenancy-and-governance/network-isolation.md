@@ -18,19 +18,42 @@ This is available through the team-facing Portal/API and Kubernetes resources de
 ## Configuration example
 
 ```yaml
-# Tenant owner creates a Namespace through Capsule with only the Tenant label
-apiVersion: v1
-kind: Namespace
+# Baseline NetworkPolicy/default-deny-all exists in every Tenant Namespace.
+# Dedicated Gateway proxies select egress via CiliumNetworkPolicy; example allow rules:
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
 metadata:
-  name: retail-prod
-  labels:
-    capsule.clastix.io/tenant: retail
-```
-
-Wait for initialization:
-```bash
-kubectl wait --for=jsonpath='{.metadata.annotations.edge\.example\.com/metadata-ready}'=true \
-  namespace/retail-prod --timeout=2m
+  name: web-egress
+  namespace: retail-prod
+spec:
+  endpointSelector:
+    matchLabels:
+      gateway.envoyproxy.io/owning-gateway-name: web
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+    - toServices:
+        - k8sService:
+            namespace: envoy-gateway-system
+            serviceName: envoy-gateway
+      toPorts:
+        - ports:
+            - port: "18000"
+              protocol: TCP
+    - toFQDNs:
+        - matchName: dedicated.origin.example.net
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
 ```
 
 ## Guardrails and enablement

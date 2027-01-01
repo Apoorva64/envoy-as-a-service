@@ -5,7 +5,7 @@
 **Platform implementation:** ListenerSet  
 **Status:** **Limited / constrained**
 
-This capability works today but is constrained by the current platform policy, UI or Orphan/scope rules; review the limitations below before relying on it.
+This capability is partial or constrained in this repository: some parts work through platform-admin primitives, built-in defaults or repository workflows, while full self-service or automation is not provided. Review the limitations below before relying on it.
 
 ## How this maps to this platform
 
@@ -15,20 +15,21 @@ The catalogue maps **Multiple listener ports** to **ListenerSet** (AWS/ALB equiv
 
 This is available with the constraints described above; review admission policy and Portal behavior before relying on it.
 
-## Configuration example
+## Target configuration / design
 
 ```yaml
+# Platform-admin target only; current Tenant policy requires one HTTPS/443 listener.
+# Platform-admin target. Current Tenant policy allows exactly one HTTPS/443
+# listener per ListenerSet/Gateway; this platform Gateway illustrates multiple ports.
 apiVersion: gateway.networking.k8s.io/v1
-kind: ListenerSet
+kind: Gateway
 metadata:
-  name: portal
-  namespace: retail-prod
+  name: portal-multi
+  namespace: edge-public-system
 spec:
-  parentRef:
-    name: shared-public
-    namespace: edge-public-system
+  gatewayClassName: edge-public
   listeners:
-    - name: retail-prod-portal
+    - name: https-443
       hostname: portal.example.com
       port: 443
       protocol: HTTPS
@@ -36,7 +37,21 @@ spec:
         mode: Terminate
         certificateRefs:
           - kind: Secret
-            name: retail-prod-portal-tls
+            name: platform-public-tls
+      allowedRoutes:
+        namespaces:
+          from: Same
+        kinds:
+          - kind: HTTPRoute
+    - name: https-8443
+      hostname: portal.example.com
+      port: 8443
+      protocol: HTTPS
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: platform-public-tls
       allowedRoutes:
         namespaces:
           from: Same

@@ -35,16 +35,12 @@ spec:
     - matches:
         - path:
             type: PathPrefix
-            value: /
+            value: /static
       backendRefs:
         - group: gateway.envoyproxy.io
           kind: Backend
           name: portal-origin
-          weight: 90
-        - group: gateway.envoyproxy.io
-          kind: Backend
-          name: portal-origin-canary
-          weight: 10
+          weight: 100
 ```
 
 ## Guardrails and enablement

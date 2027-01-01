@@ -22,30 +22,23 @@ settings are immutable; replace with a new Backend name and update routes.
 ## Configuration example
 
 ```yaml
-apiVersion: cert-manager.io/v1
-kind: Issuer
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: Backend
 metadata:
-  name: portal-issuer
+  name: staff-origin
   namespace: retail-prod
 spec:
-  selfSigned: {}
----
-apiVersion: cert-manager.io/v1
-kind: Certificate
-metadata:
-  name: portal-tls
-  namespace: retail-prod
-spec:
-  secretName: retail-prod-portal-tls
-  dnsNames:
-    - portal.example.com
-  issuerRef:
-    group: cert-manager.io
-    kind: Issuer
-    name: portal-issuer
+  endpoints:
+    - fqdn:
+        hostname: staff.origin.corp.example.net
+        port: 443
+  tls:
+    sni: staff.origin.corp.example.net
+    caCertificateRefs:
+      - group: ""
+        kind: ConfigMap
+        name: staff-origin-ca
 ```
-
-Check `kubectl get certificate -n retail-prod portal-tls` or the Portal Certificates status.
 
 ## Guardrails and enablement
 

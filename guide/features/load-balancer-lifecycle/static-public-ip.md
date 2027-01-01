@@ -17,32 +17,7 @@ This capability is not implemented in this repository yet; it is a roadmap/targe
 
 ## Target configuration / design
 
-```yaml
-apiVersion: gateway.networking.k8s.io/v1
-kind: Gateway
-metadata:
-  name: web
-  namespace: retail-prod
-spec:
-  gatewayClassName: edge-public
-  listeners:
-    - name: web
-      hostname: dedicated.example.com
-      port: 443
-      protocol: HTTPS
-      tls:
-        mode: Terminate
-        certificateRefs:
-          - kind: Secret
-            name: web-tls
-      allowedRoutes:
-        namespaces:
-          from: Same
-        kinds:
-          - kind: HTTPRoute
-```
-
-Verify with `kubectl get gateway -n retail-prod web -o yaml` or the Portal Gateways tab; status conditions show `Accepted`/`Programmed` and addresses.
+**No applyable manifest exists in this repository for Static public IP.** The target implementation is **NLB / static IPAM**. The sandbox uses a Cilium LB IPAM pool and has no cloud static-IP allocation integration. A platform provider-specific configuration is required.
 
 ## Guardrails and enablement
 

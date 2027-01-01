@@ -18,19 +18,22 @@ Envoy Gateway/Kubernetes supports this capability, but current Tenant policy doe
 ## Target configuration / design
 
 ```yaml
-# Tenant owner creates a Namespace through Capsule with only the Tenant label
-apiVersion: v1
-kind: Namespace
+# Platform-admin target only; qualify before enabling cross-namespace references for tenants.
+# Platform-admin target ReferenceGrant in the target namespace. Current Kyverno
+# policy 17 denies ReferenceGrant in Tenant Namespaces.
+apiVersion: gateway.networking.k8s.io/v1
+kind: ReferenceGrant
 metadata:
-  name: retail-prod
-  labels:
-    capsule.clastix.io/tenant: retail
-```
-
-Wait for initialization:
-```bash
-kubectl wait --for=jsonpath='{.metadata.annotations.edge\.example\.com/metadata-ready}'=true \
-  namespace/retail-prod --timeout=2m
+  name: allow-retail-backends
+  namespace: edge-public-system
+spec:
+  from:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      namespace: retail-prod
+  to:
+    - group: gateway.envoyproxy.io
+      kind: Backend
 ```
 
 ## Guardrails and enablement

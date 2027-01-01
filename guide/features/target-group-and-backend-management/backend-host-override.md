@@ -18,19 +18,36 @@ Envoy Gateway/Kubernetes supports this capability, but current Tenant policy doe
 ## Target configuration / design
 
 ```yaml
-apiVersion: gateway.envoyproxy.io/v1alpha1
-kind: Backend
+# Platform-admin target configuration. Current Kyverno policy
+# edge-httproute-rules denies this route filter/match in Tenant Namespaces;
+# qualify it before enabling for tenants.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
 metadata:
-  name: portal-origin
+  name: host-override
   namespace: retail-prod
 spec:
-  endpoints:
-    - fqdn:
-        hostname: portal.origin.example.net
-        port: 443
-  tls:
-    sni: portal.origin.example.net
-    wellKnownCACertificates: System
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: ListenerSet
+      name: portal
+      sectionName: retail-prod-portal
+  hostnames:
+    - portal.example.com
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            hostname: portal.origin.example.net
+      backendRefs:
+        - group: gateway.envoyproxy.io
+          kind: Backend
+          name: portal-origin
+          weight: 100
 ```
 
 ## Guardrails and enablement

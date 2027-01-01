@@ -16,12 +16,25 @@ Envoy rejects tokens whose `iss` does not match the configured issuer. If `issue
 is omitted, the issuer is not checked. The issuer should be the OIDC provider realm
 URL, for example `https://keycloak.example.com/realms/customers`.
 
+Current Tenant policy denies `SecurityPolicy` (platform-admin managed). See the
+JWT validation page for status checks and Events troubleshooting.
+
+## Target configuration / design
+
 ```yaml
+# Platform-admin target configuration (shared Gateway / platform namespace).
+# Current Kyverno policy denies this resource kind in Tenant Namespaces; a
+# platform administrator must qualify and apply it through reviewed GitOps.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: shared-public-jwt-issuer
+  namespace: edge-public-system
 spec:
   targetRefs:
     - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: shared-main
+      kind: Gateway
+      name: shared-public
   jwt:
     providers:
       - name: keycloak
@@ -29,9 +42,6 @@ spec:
         remoteJWKS:
           uri: https://keycloak.example.com/realms/customers/protocol/openid-connect/certs
 ```
-
-Current Tenant policy denies `SecurityPolicy` (platform-admin managed). See the
-JWT validation page for status checks and Events troubleshooting.
 
 ## Guardrails and enablement
 

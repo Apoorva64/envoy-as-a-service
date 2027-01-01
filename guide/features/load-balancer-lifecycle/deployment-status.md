@@ -18,32 +18,11 @@ and `kubectl describe ...`. Controller errors appear as Warning Events.
 
 ## Configuration example
 
-```yaml
-apiVersion: gateway.networking.k8s.io/v1
-kind: Gateway
-metadata:
-  name: web
-  namespace: retail-prod
-spec:
-  gatewayClassName: edge-public
-  listeners:
-    - name: web
-      hostname: dedicated.example.com
-      port: 443
-      protocol: HTTPS
-      tls:
-        mode: Terminate
-        certificateRefs:
-          - kind: Secret
-            name: web-tls
-      allowedRoutes:
-        namespaces:
-          from: Same
-        kinds:
-          - kind: HTTPRoute
+```bash
+kubectl get gateway web -n retail-prod
+kubectl get gateway web -n retail-prod -o jsonpath='{.status.conditions[?(@.type=="Accepted")].status}{" "}{.status.conditions[?(@.type=="Programmed")].status}{"\n"}'
+kubectl get events -n retail-prod --sort-by=.lastTimestamp
 ```
-
-Verify with `kubectl get gateway -n retail-prod web -o yaml` or the Portal Gateways tab; status conditions show `Accepted`/`Programmed` and addresses.
 
 ## Guardrails and enablement
 

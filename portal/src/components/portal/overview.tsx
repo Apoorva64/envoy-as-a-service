@@ -256,7 +256,7 @@ export function Overview({ namespaceName, overview }: { namespaceName: string; o
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         <Badge variant="secondary">Tenant Zones: {zones}</Badge>
         <Separator orientation="vertical" className="h-4" />
-        <span>DNS is team-managed: point records at the Gateway addresses shown in the Gateways tab.</span>
+        <span>DNS is team-managed: point records at dedicated Gateway addresses in the Gateways tab; ask a platform administrator for shared Gateway addresses.</span>
       </div>
 
       <div className="grid gap-5 xl:grid-cols-2">

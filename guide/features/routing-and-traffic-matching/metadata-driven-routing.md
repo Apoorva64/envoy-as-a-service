@@ -17,35 +17,7 @@ This capability is not implemented in this repository yet; it is a roadmap/targe
 
 ## Target configuration / design
 
-```yaml
-apiVersion: gateway.networking.k8s.io/v1
-kind: HTTPRoute
-metadata:
-  name: shared-main
-  namespace: retail-prod
-spec:
-  parentRefs:
-    - group: gateway.networking.k8s.io
-      kind: ListenerSet
-      name: portal
-      sectionName: retail-prod-portal
-  hostnames:
-    - portal.example.com
-  rules:
-    - matches:
-        - path:
-            type: PathPrefix
-            value: /
-      backendRefs:
-        - group: gateway.envoyproxy.io
-          kind: Backend
-          name: portal-origin
-          weight: 90
-        - group: gateway.envoyproxy.io
-          kind: Backend
-          name: portal-origin-canary
-          weight: 10
-```
+**No applyable manifest exists in this repository for Metadata-driven routing.** The target implementation is **Custom Envoy extension**. No metadata-based router or ext_proc route-selection controller is deployed. Use header/path routing as a simpler alternative or qualify an extension.
 
 ## Guardrails and enablement
 

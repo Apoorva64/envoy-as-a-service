@@ -18,24 +18,25 @@ This capability is not implemented in this repository yet; it is a roadmap/targe
 ## Target configuration / design
 
 ```yaml
-# Platform-admin target configuration: EnvoyExtensionPolicy is platform-owned;
-# current Kyverno edge-disable-unreviewed-extensions denies it in Tenant Namespaces.
+# Platform-admin target configuration (shared Gateway / platform namespace).
+# Current Kyverno policy denies this resource kind in Tenant Namespaces; a
+# platform administrator must qualify and apply it through reviewed GitOps.
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: EnvoyExtensionPolicy
 metadata:
-  name: portal-ext-proc
-  namespace: retail-prod
+  name: shared-public-lua
+  namespace: edge-public-system
 spec:
   targetRefs:
     - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: shared-main
-  extProc:
-    - backendRefs:
-        - group: ""
-          kind: Service
-          name: portal-ext-proc
-          port: 9000
+      kind: Gateway
+      name: shared-public
+  lua:
+    - type: Inline
+      inline: |
+        function envoy_on_request(request_handle)
+          request_handle:headers():add("x-edge-region", "paris")
+        end
 ```
 
 ## Guardrails and enablement

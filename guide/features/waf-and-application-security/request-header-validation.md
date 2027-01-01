@@ -5,7 +5,7 @@
 **Platform implementation:** ClientTrafficPolicy  
 **Status:** **Limited / constrained**
 
-This capability works today but is constrained by the current platform policy, UI or Orphan/scope rules; review the limitations below before relying on it.
+This capability is partial or constrained in this repository: some parts work through platform-admin primitives, built-in defaults or repository workflows, while full self-service or automation is not provided. Review the limitations below before relying on it.
 
 ## How this maps to this platform
 
@@ -15,27 +15,25 @@ The catalogue maps **Request header validation** to **ClientTrafficPolicy** (AWS
 
 This is available with the constraints described above; review admission policy and Portal behavior before relying on it.
 
-## Configuration example
+## Target configuration / design
 
 ```yaml
-# Platform-admin target example: SecurityPolicy CORS/CSRF are supported by
-# Envoy Gateway but SecurityPolicy is currently denied in Tenant Namespaces.
+# Platform-admin target configuration (shared Gateway / platform namespace).
+# Current Kyverno policy denies this resource kind in Tenant Namespaces; a
+# platform administrator must qualify and apply it through reviewed GitOps.
 apiVersion: gateway.envoyproxy.io/v1alpha1
-kind: SecurityPolicy
+kind: ClientTrafficPolicy
 metadata:
-  name: portal-cors
-  namespace: retail-prod
+  name: shared-public-header-validation
+  namespace: edge-public-system
 spec:
   targetRefs:
     - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: shared-main
-  cors:
-    allowOrigins:
-      - type: Exact
-        value: https://portal.example.com
-    allowMethods: [GET, POST]
-    allowHeaders: [Authorization, Content-Type]
+      kind: Gateway
+      name: shared-public
+  headers:
+    withUnderscoresAction: RejectRequest
+    maxRequestHeaderLimit: 60Ki
 ```
 
 ## Guardrails and enablement

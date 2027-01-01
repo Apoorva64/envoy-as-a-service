@@ -5,7 +5,7 @@
 **Platform implementation:** HTTPRoute matches  
 **Status:** **Limited / constrained**
 
-This capability works today but is constrained by the current platform policy, UI or Orphan/scope rules; review the limitations below before relying on it.
+This capability is partial or constrained in this repository: some parts work through platform-admin primitives, built-in defaults or repository workflows, while full self-service or automation is not provided. Review the limitations below before relying on it.
 
 ## How this maps to this platform
 
@@ -18,10 +18,11 @@ This is available with the constraints described above; review admission policy 
 ## Configuration example
 
 ```yaml
+# Multiple path matches are allowed; header/query/method matches require platform qualification.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
-  name: shared-main
+  name: combined-route
   namespace: retail-prod
 spec:
   parentRefs:
@@ -34,17 +35,16 @@ spec:
   rules:
     - matches:
         - path:
+            type: Exact
+            value: /healthz
+        - path:
             type: PathPrefix
-            value: /
+            value: /api
       backendRefs:
         - group: gateway.envoyproxy.io
           kind: Backend
           name: portal-origin
-          weight: 90
-        - group: gateway.envoyproxy.io
-          kind: Backend
-          name: portal-origin-canary
-          weight: 10
+          weight: 100
 ```
 
 ## Guardrails and enablement

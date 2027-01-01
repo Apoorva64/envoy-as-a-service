@@ -18,18 +18,19 @@ This is available through the team-facing Portal/API and Kubernetes resources de
 ## Configuration example
 
 ```yaml
+# Envoy resolves the FQDN via cluster DNS; Backend policy allows one static FQDN endpoint (no DynamicResolver).
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: Backend
 metadata:
-  name: portal-origin
+  name: dns-origin
   namespace: retail-prod
 spec:
   endpoints:
     - fqdn:
-        hostname: portal.origin.example.net
+        hostname: dynamic.origin.example.net
         port: 443
   tls:
-    sni: portal.origin.example.net
+    sni: dynamic.origin.example.net
     wellKnownCACertificates: System
 ```
 

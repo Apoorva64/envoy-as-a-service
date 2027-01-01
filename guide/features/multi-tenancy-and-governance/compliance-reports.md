@@ -5,7 +5,7 @@
 **Platform implementation:** Kyverno reports  
 **Status:** **Limited / constrained**
 
-This capability works today but is constrained by the current platform policy, UI or Orphan/scope rules; review the limitations below before relying on it.
+This capability is partial or constrained in this repository: some parts work through platform-admin primitives, built-in defaults or repository workflows, while full self-service or automation is not provided. Review the limitations below before relying on it.
 
 ## How this maps to this platform
 
@@ -17,20 +17,10 @@ This is available with the constraints described above; review admission policy 
 
 ## Configuration example
 
-```yaml
-# Tenant owner creates a Namespace through Capsule with only the Tenant label
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: retail-prod
-  labels:
-    capsule.clastix.io/tenant: retail
-```
-
-Wait for initialization:
 ```bash
-kubectl wait --for=jsonpath='{.metadata.annotations.edge\.example\.com/metadata-ready}'=true \
-  namespace/retail-prod --timeout=2m
+# Kyverno PolicyReports are available when the reports controller is enabled.
+kubectl get policyreport -n retail-prod
+kubectl get clusterpolicyreport
 ```
 
 ## Guardrails and enablement

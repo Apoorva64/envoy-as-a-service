@@ -18,30 +18,27 @@ Envoy Gateway/Kubernetes supports this capability, but current Tenant policy doe
 ## Target configuration / design
 
 ```yaml
+# Platform-admin target; GRPCRoute is blocked by Kyverno policy 17 in Tenant Namespaces.
+# Platform-admin target GRPCRoute; GRPCRoutes are denied in Tenant Namespaces.
 apiVersion: gateway.networking.k8s.io/v1
-kind: ListenerSet
+kind: GRPCRoute
 metadata:
-  name: portal
-  namespace: retail-prod
+  name: grpc-api
+  namespace: edge-public-system
 spec:
-  parentRef:
-    name: shared-public
-    namespace: edge-public-system
-  listeners:
-    - name: retail-prod-portal
-      hostname: portal.example.com
-      port: 443
-      protocol: HTTPS
-      tls:
-        mode: Terminate
-        certificateRefs:
-          - kind: Secret
-            name: retail-prod-portal-tls
-      allowedRoutes:
-        namespaces:
-          from: Same
-        kinds:
-          - kind: HTTPRoute
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: shared-public
+      sectionName: platform-public
+  hostnames:
+    - grpc.edge.example.com
+  rules:
+    - backendRefs:
+        - group: ""
+          kind: Service
+          name: grpc-backend
+          port: 50051
 ```
 
 ## Guardrails and enablement

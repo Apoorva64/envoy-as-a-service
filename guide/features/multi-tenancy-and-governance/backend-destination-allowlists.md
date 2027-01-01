@@ -18,20 +18,22 @@ This is available through the team-facing Portal/API and Kubernetes resources de
 ## Configuration example
 
 ```yaml
-# Tenant owner creates a Namespace through Capsule with only the Tenant label
-apiVersion: v1
-kind: Namespace
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: Backend
 metadata:
-  name: retail-prod
-  labels:
-    capsule.clastix.io/tenant: retail
+  name: portal-origin
+  namespace: retail-prod
+spec:
+  endpoints:
+    - fqdn:
+        hostname: portal.origin.example.net
+        port: 443
+  tls:
+    sni: portal.origin.example.net
+    wellKnownCACertificates: System
 ```
 
-Wait for initialization:
-```bash
-kubectl wait --for=jsonpath='{.metadata.annotations.edge\.example\.com/metadata-ready}'=true \
-  namespace/retail-prod --timeout=2m
-```
+Kyverno admits only static FQDN Backends; actual reachability is restricted by administrator shared-pool egress policy/firewall or team CNP for a dedicated Gateway.
 
 ## Guardrails and enablement
 

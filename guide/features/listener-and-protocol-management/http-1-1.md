@@ -17,31 +17,10 @@ This is available through the team-facing Portal/API and Kubernetes resources de
 
 ## Configuration example
 
-```yaml
-apiVersion: gateway.networking.k8s.io/v1
-kind: ListenerSet
-metadata:
-  name: portal
-  namespace: retail-prod
-spec:
-  parentRef:
-    name: shared-public
-    namespace: edge-public-system
-  listeners:
-    - name: retail-prod-portal
-      hostname: portal.example.com
-      port: 443
-      protocol: HTTPS
-      tls:
-        mode: Terminate
-        certificateRefs:
-          - kind: Secret
-            name: retail-prod-portal-tls
-      allowedRoutes:
-        namespaces:
-          from: Same
-        kinds:
-          - kind: HTTPRoute
+```bash
+# HTTP/1.1 is served by default on the HTTPS listener; verify against your DNS.
+curl -sk --http1.1 --resolve portal.example.com:443:172.30.0.200 \
+  -o /dev/null -w '%{http_version}\n' https://portal.example.com/
 ```
 
 ## Guardrails and enablement

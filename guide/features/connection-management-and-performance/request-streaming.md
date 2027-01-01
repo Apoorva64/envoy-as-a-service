@@ -15,30 +15,9 @@ The catalogue maps **Request streaming** to **Envoy** (AWS/ALB equivalent: **ALB
 
 This is available through the team-facing Portal/API and Kubernetes resources described in the linked guides.
 
-## Configuration example
+## Target configuration / design
 
-```yaml
-# Available today: per-request timeout on HTTPRoute (1-60 seconds)
-apiVersion: gateway.networking.k8s.io/v1
-kind: HTTPRoute
-metadata:
-  name: shared-main
-  namespace: retail-prod
-spec:
-  parentRefs:
-    - group: gateway.networking.k8s.io
-      kind: ListenerSet
-      name: portal
-      sectionName: retail-prod-portal
-  hostnames: [portal.example.com]
-  rules:
-    - timeouts:
-        request: 15s
-      backendRefs:
-        - group: gateway.envoyproxy.io
-          kind: Backend
-          name: portal-origin
-```
+**Default behavior:** HTTP requests and responses stream through Envoy without whole-body buffering unless a BackendTrafficPolicy `requestBuffer.mode: BufferAndLimit` is configured. Keep the route free of `requestBuffer` and avoid SSE/streaming-hostile buffering: use the normal allowed HTTPRoute with path `/stream` and no short request timeout.
 
 ## Guardrails and enablement
 

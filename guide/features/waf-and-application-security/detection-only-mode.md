@@ -17,26 +17,7 @@ This capability is not implemented in this repository yet; it is a roadmap/targe
 
 ## Target configuration / design
 
-```yaml
-# Platform-admin target example: SecurityPolicy CORS/CSRF are supported by
-# Envoy Gateway but SecurityPolicy is currently denied in Tenant Namespaces.
-apiVersion: gateway.envoyproxy.io/v1alpha1
-kind: SecurityPolicy
-metadata:
-  name: portal-cors
-  namespace: retail-prod
-spec:
-  targetRefs:
-    - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: shared-main
-  cors:
-    allowOrigins:
-      - type: Exact
-        value: https://portal.example.com
-    allowMethods: [GET, POST]
-    allowHeaders: [Authorization, Content-Type]
-```
+**No applyable manifest exists in this repository for Detection-only mode.** The target implementation is **Coraza**. No WAF engine exists to run in count/detection mode.
 
 ## Guardrails and enablement
 

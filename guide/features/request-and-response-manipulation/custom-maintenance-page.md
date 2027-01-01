@@ -18,12 +18,27 @@ Envoy Gateway/Kubernetes supports this capability, but current Tenant policy doe
 ## Target configuration / design
 
 ```yaml
-# Platform-admin example only: current Kyverno edge-httproute-rules denies
-# route.filters in Tenant Namespaces until this capability is qualified.
+# Platform-admin target configuration. Current Kyverno policy
+# edge-httproute-rules denies this route filter/match in Tenant Namespaces;
+# qualify it before enabling for tenants.
+# Platform-admin target: direct HTML response from an HTTPRouteFilter.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: HTTPRouteFilter
+metadata:
+  name: maintenance-page
+  namespace: retail-prod
+spec:
+  directResponse:
+    statusCode: 503
+    contentType: text/html
+    body:
+      type: Inline
+      inline: "<html><body><h1>Maintenance in progress</h1></body></html>"
+---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
-  name: shared-main
+  name: maintenance-route
   namespace: retail-prod
 spec:
   parentRefs:
@@ -35,15 +50,16 @@ spec:
     - portal.example.com
   rules:
     - filters:
-        - type: RequestHeaderModifier
-          requestHeaderModifier:
-            set:
-              - name: X-Edge-Route
-                value: portal
+        - type: ExtensionRef
+          extensionRef:
+            group: gateway.envoyproxy.io
+            kind: HTTPRouteFilter
+            name: maintenance-page
       backendRefs:
         - group: gateway.envoyproxy.io
           kind: Backend
           name: portal-origin
+          weight: 100
 ```
 
 ## Guardrails and enablement

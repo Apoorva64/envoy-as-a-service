@@ -18,30 +18,49 @@ Envoy Gateway/Kubernetes supports this capability, but current Tenant policy doe
 ## Target configuration / design
 
 ```yaml
+# Platform-admin target configuration (shared Gateway / platform namespace).
+# Current Kyverno policy denies this resource kind in Tenant Namespaces; a
+# platform administrator must qualify and apply it through reviewed GitOps.
+# Platform-admin target: TLSRoute and TLS passthrough listeners are blocked in Tenant Namespaces.
 apiVersion: gateway.networking.k8s.io/v1
-kind: ListenerSet
+kind: Gateway
 metadata:
-  name: portal
-  namespace: retail-prod
+  name: tls-gateway
+  namespace: edge-public-system
 spec:
-  parentRef:
-    name: shared-public
-    namespace: edge-public-system
+  gatewayClassName: edge-public
   listeners:
-    - name: retail-prod-portal
-      hostname: portal.example.com
-      port: 443
-      protocol: HTTPS
+    - name: tls
+      hostname: tls.example.com
+      port: 8443
+      protocol: TLS
       tls:
-        mode: Terminate
-        certificateRefs:
-          - kind: Secret
-            name: retail-prod-portal-tls
+        mode: Passthrough
       allowedRoutes:
         namespaces:
           from: Same
         kinds:
-          - kind: HTTPRoute
+          - kind: TLSRoute
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: TLSRoute
+metadata:
+  name: tls-api
+  namespace: edge-public-system
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: tls-gateway
+      sectionName: tls
+  hostnames:
+    - tls.example.com
+  rules:
+    - backendRefs:
+        - group: ""
+          kind: Service
+          name: tls-backend
+          port: 8443
 ```
 
 ## Guardrails and enablement

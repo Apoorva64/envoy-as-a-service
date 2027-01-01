@@ -18,10 +18,11 @@ This is available through the team-facing Portal/API and Kubernetes resources de
 ## Configuration example
 
 ```yaml
+# Cut over by editing the route to reference portal-origin-canary (or swap weights) and verify before deleting the old backend.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
-  name: shared-main
+  name: bluegreen-route
   namespace: retail-prod
 spec:
   parentRefs:
@@ -40,11 +41,7 @@ spec:
         - group: gateway.envoyproxy.io
           kind: Backend
           name: portal-origin
-          weight: 90
-        - group: gateway.envoyproxy.io
-          kind: Backend
-          name: portal-origin-canary
-          weight: 10
+          weight: 100
 ```
 
 ## Guardrails and enablement

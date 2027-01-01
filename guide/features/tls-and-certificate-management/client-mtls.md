@@ -19,30 +19,29 @@ so mTLS requires platform-admin configuration and certificate trust-store manage
 ## Target configuration / design
 
 ```yaml
-apiVersion: cert-manager.io/v1
-kind: Issuer
+# Platform-admin target configuration (shared Gateway / platform namespace).
+# Current Kyverno policy denies this resource kind in Tenant Namespaces; a
+# platform administrator must qualify and apply it through reviewed GitOps.
+# Platform-admin target in edge-public-system. Upload the client CA bundle as
+# Secret client-ca (key ca.crt) in the same namespace.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: ClientTrafficPolicy
 metadata:
-  name: portal-issuer
-  namespace: retail-prod
+  name: shared-public-mtls
+  namespace: edge-public-system
 spec:
-  selfSigned: {}
----
-apiVersion: cert-manager.io/v1
-kind: Certificate
-metadata:
-  name: portal-tls
-  namespace: retail-prod
-spec:
-  secretName: retail-prod-portal-tls
-  dnsNames:
-    - portal.example.com
-  issuerRef:
-    group: cert-manager.io
-    kind: Issuer
-    name: portal-issuer
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: shared-public
+  tls:
+    clientValidation:
+      mode: RequireAndVerify
+      caCertificateRefs:
+        - group: ""
+          kind: Secret
+          name: client-ca
 ```
-
-Check `kubectl get certificate -n retail-prod portal-tls` or the Portal Certificates status.
 
 ## Guardrails and enablement
 

@@ -18,30 +18,44 @@ Envoy Gateway/Kubernetes supports this capability, but current Tenant policy doe
 ## Target configuration / design
 
 ```yaml
+# Platform-admin target configuration (shared Gateway / platform namespace).
+# Current Kyverno policy denies this resource kind in Tenant Namespaces; a
+# platform administrator must qualify and apply it through reviewed GitOps.
+# Platform-admin target: UDPRoute and UDP listeners are blocked in Tenant Namespaces.
 apiVersion: gateway.networking.k8s.io/v1
-kind: ListenerSet
+kind: Gateway
 metadata:
-  name: portal
-  namespace: retail-prod
+  name: udp-gateway
+  namespace: edge-public-system
 spec:
-  parentRef:
-    name: shared-public
-    namespace: edge-public-system
+  gatewayClassName: edge-public
   listeners:
-    - name: retail-prod-portal
-      hostname: portal.example.com
-      port: 443
-      protocol: HTTPS
-      tls:
-        mode: Terminate
-        certificateRefs:
-          - kind: Secret
-            name: retail-prod-portal-tls
+    - name: udp
+      port: 9001
+      protocol: UDP
       allowedRoutes:
         namespaces:
           from: Same
         kinds:
-          - kind: HTTPRoute
+          - kind: UDPRoute
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: UDPRoute
+metadata:
+  name: udp-api
+  namespace: edge-public-system
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: udp-gateway
+      sectionName: udp
+  rules:
+    - backendRefs:
+        - group: ""
+          kind: Service
+          name: udp-backend
+          port: 9001
 ```
 
 ## Guardrails and enablement

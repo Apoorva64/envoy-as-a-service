@@ -17,21 +17,7 @@ This capability is not implemented in this repository yet; it is a roadmap/targe
 
 ## Target configuration / design
 
-```yaml
-apiVersion: gateway.envoyproxy.io/v1alpha1
-kind: Backend
-metadata:
-  name: portal-origin
-  namespace: retail-prod
-spec:
-  endpoints:
-    - fqdn:
-        hostname: portal.origin.example.net
-        port: 443
-  tls:
-    sni: portal.origin.example.net
-    wellKnownCACertificates: System
-```
+**No applyable manifest exists in this repository for Lambda targets.** The target implementation is **Additional integration**. Envoy Gateway Backends support FQDN/IP/Service endpoints, not AWS Lambda invocation; an external adapter or Lambda Function URL as an HTTPS FQDN would be required.
 
 ## Guardrails and enablement
 

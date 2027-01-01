@@ -5,7 +5,7 @@
 **Platform implementation:** Topology spread  
 **Status:** **Limited / constrained**
 
-This capability works today but is constrained by the current platform policy, UI or Orphan/scope rules; review the limitations below before relying on it.
+This capability is partial or constrained in this repository: some parts work through platform-admin primitives, built-in defaults or repository workflows, while full self-service or automation is not provided. Review the limitations below before relying on it.
 
 ## How this maps to this platform
 
@@ -15,34 +15,35 @@ The catalogue maps **Multiple availability zones** to **Topology spread** (AWS/A
 
 This is available with the constraints described above; review admission policy and Portal behavior before relying on it.
 
-## Configuration example
+## Target configuration / design
 
 ```yaml
-apiVersion: gateway.networking.k8s.io/v1
-kind: Gateway
+# Platform-admin target configuration; public-profile is platform-owned.
+# Platform-admin target in envoy-gateway-system (public-profile / private-profile).
+# The repository profiles set replicas: 3 but do not yet add topology spread.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
 metadata:
-  name: web
-  namespace: retail-prod
+  name: public-profile
+  namespace: envoy-gateway-system
 spec:
-  gatewayClassName: edge-public
-  listeners:
-    - name: web
-      hostname: dedicated.example.com
-      port: 443
-      protocol: HTTPS
-      tls:
-        mode: Terminate
-        certificateRefs:
-          - kind: Secret
-            name: web-tls
-      allowedRoutes:
-        namespaces:
-          from: Same
-        kinds:
-          - kind: HTTPRoute
+  mergeGateways: false
+  provider:
+    type: Kubernetes
+    kubernetes:
+      envoyDeployment:
+        replicas: 3
+        pod:
+          topologySpreadConstraints:
+            - maxSkew: 1
+              topologyKey: topology.kubernetes.io/zone
+              whenUnsatisfiable: ScheduleAnyway
+              labelSelector:
+                matchLabels:
+                  gateway.envoyproxy.io/owning-gatewayclass: edge-public
+      envoyPDB:
+        minAvailable: 2
 ```
-
-Verify with `kubectl get gateway -n retail-prod web -o yaml` or the Portal Gateways tab; status conditions show `Accepted`/`Programmed` and addresses.
 
 ## Guardrails and enablement
 

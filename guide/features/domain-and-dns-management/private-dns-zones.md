@@ -17,24 +17,7 @@ This capability is not implemented in this repository yet; it is a roadmap/targe
 
 ## Target configuration / design
 
-```bash
-# Read the Gateway address reported by Envoy Gateway
-kubectl get gateway -n edge-public-system shared-public \
-  -o jsonpath='{.status.addresses}'
-
-# Verify your DNS record points at that address
-curl -vk --resolve portal.example.com:443:<gateway-address> https://portal.example.com/
-```
-
-Listener hostname:
-```yaml
-spec:
-  listeners:
-    - name: retail-prod-portal
-      hostname: portal.example.com
-      port: 443
-      protocol: HTTPS
-```
+**No applyable manifest exists in this repository for Private DNS zones.** The target implementation is **ExternalDNS**. No private DNS zone/controller integration exists. Point private DNS records at the private Gateway address through your own DNS provider.
 
 ## Guardrails and enablement
 

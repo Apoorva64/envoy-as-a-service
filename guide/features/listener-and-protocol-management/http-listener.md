@@ -5,7 +5,7 @@
 **Platform implementation:** Gateway / ListenerSet  
 **Status:** **Limited / constrained**
 
-This capability works today but is constrained by the current platform policy, UI or Orphan/scope rules; review the limitations below before relying on it.
+This capability is partial or constrained in this repository: some parts work through platform-admin primitives, built-in defaults or repository workflows, while full self-service or automation is not provided. Review the limitations below before relying on it.
 
 ## How this maps to this platform
 
@@ -18,28 +18,23 @@ admin-owned HTTP listener or a reviewed policy change if plaintext HTTP is requi
 (for example a redirect-only listener); ensure redirects to HTTPS are configured
 before serving application traffic.
 
-## Configuration example
+## Target configuration / design
 
 ```yaml
+# Platform-admin target listener in a platform-owned Gateway. Current Tenant
+# Kyverno policy requires HTTPS/443 TLS Terminate for team listeners.
 apiVersion: gateway.networking.k8s.io/v1
-kind: ListenerSet
+kind: Gateway
 metadata:
-  name: portal
-  namespace: retail-prod
+  name: portal-http
+  namespace: edge-public-system
 spec:
-  parentRef:
-    name: shared-public
-    namespace: edge-public-system
+  gatewayClassName: edge-public
   listeners:
-    - name: retail-prod-portal
-      hostname: portal.example.com
-      port: 443
-      protocol: HTTPS
-      tls:
-        mode: Terminate
-        certificateRefs:
-          - kind: Secret
-            name: retail-prod-portal-tls
+    - name: http
+      hostname: http.example.com
+      port: 80
+      protocol: HTTP
       allowedRoutes:
         namespaces:
           from: Same

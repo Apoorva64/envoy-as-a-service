@@ -15,24 +15,36 @@ JWT audience validation is configured with
 `SecurityPolicy.spec.jwt.providers[].audiences` (up to 8 values). A token is accepted
 if its `aud` matches an allowed audience. Omitting `audiences` skips audience checks.
 
+Current Tenant policy denies `SecurityPolicy`; platform-admin qualification is
+required. Use a dedicated audience per API and test with a token that has the wrong
+`aud` to confirm rejection.
+
+## Target configuration / design
+
 ```yaml
+# Platform-admin target configuration (shared Gateway / platform namespace).
+# Current Kyverno policy denies this resource kind in Tenant Namespaces; a
+# platform administrator must qualify and apply it through reviewed GitOps.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: shared-public-jwt-audience
+  namespace: edge-public-system
 spec:
   targetRefs:
     - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: shared-main
+      kind: Gateway
+      name: shared-public
   jwt:
     providers:
       - name: keycloak
         issuer: https://keycloak.example.com/realms/customers
-        audiences: [edge-api, edge-portal]
         remoteJWKS:
           uri: https://keycloak.example.com/realms/customers/protocol/openid-connect/certs
+        audiences:
+          - edge-api
+          - edge-portal
 ```
-
-Current Tenant policy denies `SecurityPolicy`; platform-admin qualification is
-required. Use a dedicated audience per API and test with a token that has the wrong
-`aud` to confirm rejection.
 
 ## Guardrails and enablement
 

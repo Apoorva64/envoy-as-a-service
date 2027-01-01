@@ -17,14 +17,7 @@ This capability is not implemented in this repository yet; it is a roadmap/targe
 
 ## Target configuration / design
 
-Target design (not implemented in this repository):
-- a GSLB controller publishing DNS/anycast endpoints per region;
-- global health probes and failover/weighting;
-- regional evacuation and disaster-recovery policy;
-- external DNS provider integration.
-
-For the current regional deployment, teams point DNS at the regional Gateway
-`status.addresses`; see the Tenant owner guide for that flow.
+**No applyable manifest exists in this repository for Disaster recovery policies.** The target implementation is **GSLB controller**. Runbook/controller for regional disaster recovery and DNS cutover; not implemented. Today teams point DNS at their regional Gateway `status.addresses`; see **Custom domain**.
 
 ## Guardrails and enablement
 

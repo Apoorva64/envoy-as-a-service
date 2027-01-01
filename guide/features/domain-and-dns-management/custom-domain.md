@@ -18,23 +18,41 @@ platform does not create or update DNS records.
 
 ## Configuration example
 
-```bash
-# Read the Gateway address reported by Envoy Gateway
-kubectl get gateway -n edge-public-system shared-public \
-  -o jsonpath='{.status.addresses}'
-
-# Verify your DNS record points at that address
-curl -vk --resolve portal.example.com:443:<gateway-address> https://portal.example.com/
-```
-
-Listener hostname:
 ```yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: ListenerSet
+metadata:
+  name: portal
+  namespace: retail-prod
 spec:
+  parentRef:
+    group: gateway.networking.k8s.io
+    kind: Gateway
+    name: shared-public
+    namespace: edge-public-system
   listeners:
     - name: retail-prod-portal
       hostname: portal.example.com
       port: 443
       protocol: HTTPS
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: retail-prod-portal-tls
+      allowedRoutes:
+        namespaces:
+          from: Same
+        kinds:
+          - kind: HTTPRoute
+```
+
+```bash
+# Shared Gateway addresses are platform-admin read-only for Tenant users:
+# inspect Admin console -> Gateways & egress, or ask a platform administrator.
+# In the sandbox shared-public is 172.30.0.200 (replace with your cluster value).
+SHARED_ADDR=172.30.0.200
+curl -vk --resolve "portal.example.com:443:${SHARED_ADDR}" https://portal.example.com/
 ```
 
 ## Guardrails and enablement

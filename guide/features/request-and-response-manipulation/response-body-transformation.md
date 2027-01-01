@@ -17,34 +17,7 @@ This capability is not implemented in this repository yet; it is a roadmap/targe
 
 ## Target configuration / design
 
-```yaml
-# Platform-admin example only: current Kyverno edge-httproute-rules denies
-# route.filters in Tenant Namespaces until this capability is qualified.
-apiVersion: gateway.networking.k8s.io/v1
-kind: HTTPRoute
-metadata:
-  name: shared-main
-  namespace: retail-prod
-spec:
-  parentRefs:
-    - group: gateway.networking.k8s.io
-      kind: ListenerSet
-      name: portal
-      sectionName: retail-prod-portal
-  hostnames:
-    - portal.example.com
-  rules:
-    - filters:
-        - type: RequestHeaderModifier
-          requestHeaderModifier:
-            set:
-              - name: X-Edge-Route
-                value: portal
-      backendRefs:
-        - group: gateway.envoyproxy.io
-          kind: Backend
-          name: portal-origin
-```
+**No applyable manifest exists in this repository for Response body transformation.** The target implementation is **ext_proc / WASM**. No ext_proc/WASM response processor is deployed in this repository; requires a platform-managed extension service.
 
 ## Guardrails and enablement
 

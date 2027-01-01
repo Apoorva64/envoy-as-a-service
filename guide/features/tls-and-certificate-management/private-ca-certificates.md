@@ -18,13 +18,16 @@ This is available through the team-facing Portal/API and Kubernetes resources de
 ## Configuration example
 
 ```yaml
+# Create team-ca-key-pair first with kubectl in retail-prod.
+# Team-owned CA Issuer using a team-created Secret (ca.crt + tls.crt/tls.key or ca.key).
 apiVersion: cert-manager.io/v1
 kind: Issuer
 metadata:
-  name: portal-issuer
+  name: team-ca
   namespace: retail-prod
 spec:
-  selfSigned: {}
+  ca:
+    secretName: team-ca-key-pair
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate
@@ -38,10 +41,8 @@ spec:
   issuerRef:
     group: cert-manager.io
     kind: Issuer
-    name: portal-issuer
+    name: team-ca
 ```
-
-Check `kubectl get certificate -n retail-prod portal-tls` or the Portal Certificates status.
 
 ## Guardrails and enablement
 

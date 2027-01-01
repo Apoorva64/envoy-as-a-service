@@ -18,31 +18,29 @@ Envoy Gateway/Kubernetes supports this capability, but current Tenant policy doe
 ## Target configuration / design
 
 ```yaml
-apiVersion: gateway.networking.k8s.io/v1
-kind: Gateway
+# Platform-admin target configuration; not supported by the current sandbox provider.
+# Platform-admin target in envoy-gateway-system. Requires an IPv6-capable cloud
+# LoadBalancer/provider; the sandbox Cilium LB pool is IPv4-only.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
 metadata:
-  name: web
-  namespace: retail-prod
+  name: public-profile
+  namespace: envoy-gateway-system
 spec:
-  gatewayClassName: edge-public
-  listeners:
-    - name: web
-      hostname: dedicated.example.com
-      port: 443
-      protocol: HTTPS
-      tls:
-        mode: Terminate
-        certificateRefs:
-          - kind: Secret
-            name: web-tls
-      allowedRoutes:
-        namespaces:
-          from: Same
-        kinds:
-          - kind: HTTPRoute
+  provider:
+    type: Kubernetes
+    kubernetes:
+      envoyService:
+        type: LoadBalancer
+        patch:
+          type: StrategicMerge
+          value:
+            spec:
+              ipFamilyPolicy: PreferDualStack
+              ipFamilies:
+                - IPv4
+                - IPv6
 ```
-
-Verify with `kubectl get gateway -n retail-prod web -o yaml` or the Portal Gateways tab; status conditions show `Accepted`/`Programmed` and addresses.
 
 ## Guardrails and enablement
 

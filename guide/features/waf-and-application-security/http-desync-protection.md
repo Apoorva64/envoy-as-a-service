@@ -17,25 +17,11 @@ This is available through the team-facing Portal/API and Kubernetes resources de
 
 ## Configuration example
 
-```yaml
-# Platform-admin target example: SecurityPolicy CORS/CSRF are supported by
-# Envoy Gateway but SecurityPolicy is currently denied in Tenant Namespaces.
-apiVersion: gateway.envoyproxy.io/v1alpha1
-kind: SecurityPolicy
-metadata:
-  name: portal-cors
-  namespace: retail-prod
-spec:
-  targetRefs:
-    - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: shared-main
-  cors:
-    allowOrigins:
-      - type: Exact
-        value: https://portal.example.com
-    allowMethods: [GET, POST]
-    allowHeaders: [Authorization, Content-Type]
+```bash
+# Envoy's HTTP/1.1 codec rejects malformed/ambiguous headers by default; there is
+# no tenant-facing toggle. Verify against your Gateway address with curl.
+curl -sk --http1.1 --resolve portal.example.com:443:172.30.0.200 \
+  -o /dev/null -w '%{http_code}\n' https://portal.example.com/
 ```
 
 ## Guardrails and enablement

@@ -17,45 +17,45 @@ headers, query parameters or cookies, forwarded as a client-ID header and saniti
 from the request. Current Tenant policy denies `SecurityPolicy`; this is platform-admin
 managed.
 
-High-level shape:
-```yaml
-spec:
-  targetRefs:
-    - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: shared-main
-  apiKeyAuth:
-    credentialRefs:
-      - name: api-key-credentials
-    extractFrom:
-      - headers: [x-api-key]
-    forwardClientIDHeader: x-client-id
-    sanitize: true
-```
 Store the credentials in the Secret format expected by Envoy Gateway (`credentials`)
 and rotate/revoke keys operationally.
 
 ## Target configuration / design
 
 ```yaml
-# Platform-admin managed SecurityPolicy (not a tenant-owned resource today).
+# Platform-admin target configuration (shared Gateway / platform namespace).
+# Current Kyverno policy denies this resource kind in Tenant Namespaces; a
+# platform administrator must qualify and apply it through reviewed GitOps.
+# API key Secret entries map client IDs (keys) to API keys (values); here the client ID is partner-a.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: shared-public-api-clients
+  namespace: edge-public-system
+type: Opaque
+stringData:
+  partner-a: replace-with-api-key
+---
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: SecurityPolicy
 metadata:
-  name: api-jwt
-  namespace: retail-prod
+  name: shared-public-api-key
+  namespace: edge-public-system
 spec:
   targetRefs:
     - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: shared-main
-  jwt:
-    providers:
-      - name: keycloak
-        issuer: https://keycloak.example.com/realms/customers
-        audiences: [edge-api]
-        remoteJWKS:
-          uri: https://keycloak.example.com/realms/customers/protocol/openid-connect/certs
+      kind: Gateway
+      name: shared-public
+  apiKeyAuth:
+    credentialRefs:
+      - group: ""
+        kind: Secret
+        name: shared-public-api-clients
+    extractFrom:
+      - headers:
+          - x-api-key
+    forwardClientIDHeader: x-client-id
+    sanitize: true
 ```
 
 ## Guardrails and enablement

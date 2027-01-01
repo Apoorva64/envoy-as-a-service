@@ -17,16 +17,7 @@ Envoy Gateway/Kubernetes supports this capability, but current Tenant policy doe
 
 ## Target configuration / design
 
-```bash
-# Current repository observability overlay (requires Prometheus Operator CRDs)
-kubectl apply -k observability/paris
-
-# Check controller metrics endpoint if scraped
-curl -s http://<controller-pod>:8080/metrics | head
-```
-
-`observability/paris/README.md` describes wiring Envoy Gateway metrics, logs and
-traces and redacting credentials/cookies in the telemetry pipeline.
+**No applyable manifest exists in this repository for Gateway-generated error metrics.** The target implementation is **Envoy metrics**. No metrics pipeline is deployed. Target Envoy metric family: `envoy_http_downstream_rq_xx` / `envoy_http_downstream_rq_completed`; Gateway events are visible in the Portal Events tab.
 
 ## Guardrails and enablement
 

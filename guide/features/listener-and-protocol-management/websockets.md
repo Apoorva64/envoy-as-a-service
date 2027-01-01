@@ -19,30 +19,31 @@ This is available through the team-facing Portal/API and Kubernetes resources de
 
 ```yaml
 apiVersion: gateway.networking.k8s.io/v1
-kind: ListenerSet
+kind: HTTPRoute
 metadata:
-  name: portal
+  name: ws-route
   namespace: retail-prod
 spec:
-  parentRef:
-    name: shared-public
-    namespace: edge-public-system
-  listeners:
-    - name: retail-prod-portal
-      hostname: portal.example.com
-      port: 443
-      protocol: HTTPS
-      tls:
-        mode: Terminate
-        certificateRefs:
-          - kind: Secret
-            name: retail-prod-portal-tls
-      allowedRoutes:
-        namespaces:
-          from: Same
-        kinds:
-          - kind: HTTPRoute
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: ListenerSet
+      name: portal
+      sectionName: retail-prod-portal
+  hostnames:
+    - portal.example.com
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /ws
+      backendRefs:
+        - group: gateway.envoyproxy.io
+          kind: Backend
+          name: portal-origin
+          weight: 100
 ```
+
+WebSocket upgrades require no extra route filter; Envoy forwards the `Upgrade` headers on this allowed HTTPRoute.
 
 ## Guardrails and enablement
 

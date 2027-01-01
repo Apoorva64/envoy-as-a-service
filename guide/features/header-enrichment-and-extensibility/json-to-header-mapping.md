@@ -18,24 +18,30 @@ This capability is not implemented in this repository yet; it is a roadmap/targe
 ## Target configuration / design
 
 ```yaml
-# Platform-admin target configuration: EnvoyExtensionPolicy is platform-owned;
-# current Kyverno edge-disable-unreviewed-extensions denies it in Tenant Namespaces.
+# Platform-admin target configuration (shared Gateway / platform namespace).
+# Current Kyverno policy denies this resource kind in Tenant Namespaces; a
+# platform administrator must qualify and apply it through reviewed GitOps.
+# Target only: the external ext_proc service parses JSON and adds request headers via mutations.
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: EnvoyExtensionPolicy
 metadata:
-  name: portal-ext-proc
-  namespace: retail-prod
+  name: shared-public-json-extproc
+  namespace: edge-public-system
 spec:
   targetRefs:
     - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: shared-main
+      kind: Gateway
+      name: shared-public
   extProc:
     - backendRefs:
         - group: ""
           kind: Service
-          name: portal-ext-proc
+          name: json-header-mapper
           port: 9000
+      processingMode:
+        request:
+          body: Buffered
+      failOpen: false
 ```
 
 ## Guardrails and enablement

@@ -18,24 +18,40 @@ Envoy Gateway/Kubernetes supports this capability, but current Tenant policy doe
 ## Target configuration / design
 
 ```yaml
-# Platform-admin target configuration: EnvoyExtensionPolicy is platform-owned;
-# current Kyverno edge-disable-unreviewed-extensions denies it in Tenant Namespaces.
-apiVersion: gateway.envoyproxy.io/v1alpha1
-kind: EnvoyExtensionPolicy
+# Platform-admin target configuration. Current Kyverno policy
+# edge-httproute-rules denies this route filter/match in Tenant Namespaces;
+# qualify it before enabling for tenants.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
 metadata:
-  name: portal-ext-proc
+  name: static-headers
   namespace: retail-prod
 spec:
-  targetRefs:
+  parentRefs:
     - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: shared-main
-  extProc:
-    - backendRefs:
-        - group: ""
-          kind: Service
-          name: portal-ext-proc
-          port: 9000
+      kind: ListenerSet
+      name: portal
+      sectionName: retail-prod-portal
+  hostnames:
+    - portal.example.com
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      filters:
+        - type: RequestHeaderModifier
+          requestHeaderModifier:
+            set:
+              - name: X-Edge-Region
+                value: paris
+              - name: X-Edge-Environment
+                value: sandbox
+      backendRefs:
+        - group: gateway.envoyproxy.io
+          kind: Backend
+          name: portal-origin
+          weight: 100
 ```
 
 ## Guardrails and enablement

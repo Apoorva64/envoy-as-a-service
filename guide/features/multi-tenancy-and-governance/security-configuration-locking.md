@@ -17,20 +17,11 @@ This is available through the team-facing Portal/API and Kubernetes resources de
 
 ## Configuration example
 
-```yaml
-# Tenant owner creates a Namespace through Capsule with only the Tenant label
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: retail-prod
-  labels:
-    capsule.clastix.io/tenant: retail
-```
-
-Wait for initialization:
 ```bash
-kubectl wait --for=jsonpath='{.metadata.annotations.edge\.example\.com/metadata-ready}'=true \
-  namespace/retail-prod --timeout=2m
+# Run as the Tenant identity; the dry-run deletion should be denied.
+# Protected metadata and baselines are read-only to Tenant users; writes are denied by RBAC/Kyverno.
+kubectl auth can-i patch namespace retail-prod
+kubectl delete ciliumnetworkpolicy edge-default-deny-egress -n retail-prod --dry-run=server
 ```
 
 ## Guardrails and enablement

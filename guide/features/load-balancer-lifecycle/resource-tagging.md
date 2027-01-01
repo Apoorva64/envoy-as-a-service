@@ -18,11 +18,16 @@ This is available through the team-facing Portal/API and Kubernetes resources de
 ## Configuration example
 
 ```yaml
+# Teams may add their own non-reserved labels; cloud-side tags require provider EnvoyProxy configuration.
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
   name: web
   namespace: retail-prod
+  labels:
+    app.kubernetes.io/part-of: edge-platform
+    team: retail
+    cost-center: retail-prod
 spec:
   gatewayClassName: edge-public
   listeners:
@@ -41,8 +46,6 @@ spec:
         kinds:
           - kind: HTTPRoute
 ```
-
-Verify with `kubectl get gateway -n retail-prod web -o yaml` or the Portal Gateways tab; status conditions show `Accepted`/`Programmed` and addresses.
 
 ## Guardrails and enablement
 

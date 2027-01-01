@@ -19,22 +19,38 @@ for claim names containing dots/slashes.
 `recomputeRoute: true` is useful when the header is used for route matching (and
 requires at least one `claimToHeaders` entry).
 
-```yaml
-jwt:
-  providers:
-    - name: keycloak
-      issuer: https://keycloak.example.com/realms/customers
-      remoteJWKS:
-        uri: https://keycloak.example.com/realms/customers/protocol/openid-connect/certs
-      claimToHeaders:
-        - header: x-auth-user
-          claim: preferred_username
-        - header: x-auth-tenant
-          claimPath: ["https://example.com/claims/tenant"]
-```
-
 Current Tenant policy denies `SecurityPolicy`; platform-admin managed. Never put
 sensitive tokens into untrusted headers; only trusted backends should see identities.
+
+## Target configuration / design
+
+```yaml
+# Platform-admin target configuration (shared Gateway / platform namespace).
+# Current Kyverno policy denies this resource kind in Tenant Namespaces; a
+# platform administrator must qualify and apply it through reviewed GitOps.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: shared-public-jwt-headers
+  namespace: edge-public-system
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: shared-public
+  jwt:
+    providers:
+      - name: keycloak
+        issuer: https://keycloak.example.com/realms/customers
+        remoteJWKS:
+          uri: https://keycloak.example.com/realms/customers/protocol/openid-connect/certs
+        claimToHeaders:
+          - header: x-auth-user
+            claim: preferred_username
+          - header: x-auth-tenant
+            claimPath:
+              - https://example.com/claims/tenant
+```
 
 ## Guardrails and enablement
 

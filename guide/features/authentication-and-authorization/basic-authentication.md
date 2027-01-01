@@ -20,24 +20,34 @@ machine traffic; Basic Auth is legacy and should only be used over HTTPS.
 ## Target configuration / design
 
 ```yaml
-# Platform-admin managed SecurityPolicy (not a tenant-owned resource today).
+# Platform-admin target configuration (shared Gateway / platform namespace).
+# Current Kyverno policy denies this resource kind in Tenant Namespaces; a
+# platform administrator must qualify and apply it through reviewed GitOps.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: shared-public-htpasswd
+  namespace: edge-public-system
+type: Opaque
+stringData:
+  .htpasswd: "partner:{SHA}replace-with-sha1-hash="
+---
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: SecurityPolicy
 metadata:
-  name: api-jwt
-  namespace: retail-prod
+  name: shared-public-basic-auth
+  namespace: edge-public-system
 spec:
   targetRefs:
     - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: shared-main
-  jwt:
-    providers:
-      - name: keycloak
-        issuer: https://keycloak.example.com/realms/customers
-        audiences: [edge-api]
-        remoteJWKS:
-          uri: https://keycloak.example.com/realms/customers/protocol/openid-connect/certs
+      kind: Gateway
+      name: shared-public
+  basicAuth:
+    users:
+      group: ""
+      kind: Secret
+      name: shared-public-htpasswd
+    forwardUsernameHeader: x-auth-user
 ```
 
 ## Guardrails and enablement

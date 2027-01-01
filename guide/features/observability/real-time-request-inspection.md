@@ -17,16 +17,7 @@ This capability is not implemented in this repository yet; it is a roadmap/targe
 
 ## Target configuration / design
 
-```bash
-# Current repository observability overlay (requires Prometheus Operator CRDs)
-kubectl apply -k observability/paris
-
-# Check controller metrics endpoint if scraped
-curl -s http://<controller-pod>:8080/metrics | head
-```
-
-`observability/paris/README.md` describes wiring Envoy Gateway metrics, logs and
-traces and redacting credentials/cookies in the telemetry pipeline.
+**No applyable manifest exists in this repository for Real-time request inspection.** The target implementation is **Live access log stream**. No live access-log stream/telemetry service is deployed.
 
 ## Guardrails and enablement
 

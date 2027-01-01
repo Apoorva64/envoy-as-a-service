@@ -18,20 +18,11 @@ enforced by Kubernetes, not just UI controls.
 
 ## Configuration example
 
-```yaml
-# Tenant owner creates a Namespace through Capsule with only the Tenant label
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: retail-prod
-  labels:
-    capsule.clastix.io/tenant: retail
-```
-
-Wait for initialization:
 ```bash
-kubectl wait --for=jsonpath='{.metadata.annotations.edge\.example\.com/metadata-ready}'=true \
-  namespace/retail-prod --timeout=2m
+# Verify effective roles in the Namespace (for your own kubeconfig identity).
+kubectl auth can-i create listenersets.gateway.networking.k8s.io -n retail-prod  # edge-editor
+kubectl auth can-i create backends.gateway.envoyproxy.io -n retail-prod       # edge-editor
+kubectl auth can-i create gateways.gateway.networking.k8s.io -n retail-prod   # dedicated-gateway-editor only
 ```
 
 ## Guardrails and enablement

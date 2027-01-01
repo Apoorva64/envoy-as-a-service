@@ -5,7 +5,7 @@
 **Platform implementation:** GitOps approval  
 **Status:** **Limited / constrained**
 
-This capability works today but is constrained by the current platform policy, UI or Orphan/scope rules; review the limitations below before relying on it.
+This capability is partial or constrained in this repository: some parts work through platform-admin primitives, built-in defaults or repository workflows, while full self-service or automation is not provided. Review the limitations below before relying on it.
 
 ## How this maps to this platform
 
@@ -15,19 +15,9 @@ The catalogue maps **Change approval workflow** to **GitOps approval** (AWS/ALB 
 
 This is available with the constraints described above; review admission policy and Portal behavior before relying on it.
 
-## Configuration example
+## Target configuration / design
 
-```bash
-# Portal API read
-curl -sS -H "Authorization: Bearer $TOKEN" \
-  "$EDGE/api/v1/namespaces/retail-prod/overview" | jq 'keys'
-
-# Server-side dry-run admission validation
-kubectl apply --dry-run=server -f backend.yaml
-
-# In-product guide
-open "$EDGE/guide"
-```
+**No platform approval workflow UI exists.** Platform changes go through reviewed GitOps/Argo CD (see `argocd/`); Tenant changes are applied by the caller and rejected by RBAC/Kyverno when not allowed. Use Git pull requests and the admin API for reviewable changes.
 
 ## Guardrails and enablement
 

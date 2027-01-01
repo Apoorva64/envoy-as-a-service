@@ -18,30 +18,44 @@ Envoy Gateway/Kubernetes supports this capability, but current Tenant policy doe
 ## Target configuration / design
 
 ```yaml
+# Platform-admin target configuration (shared Gateway / platform namespace).
+# Current Kyverno policy denies this resource kind in Tenant Namespaces; a
+# platform administrator must qualify and apply it through reviewed GitOps.
+# Platform-admin target: TCPRoute and non-HTTP listeners are blocked in Tenant Namespaces.
 apiVersion: gateway.networking.k8s.io/v1
-kind: ListenerSet
+kind: Gateway
 metadata:
-  name: portal
-  namespace: retail-prod
+  name: tcp-gateway
+  namespace: edge-public-system
 spec:
-  parentRef:
-    name: shared-public
-    namespace: edge-public-system
+  gatewayClassName: edge-public
   listeners:
-    - name: retail-prod-portal
-      hostname: portal.example.com
-      port: 443
-      protocol: HTTPS
-      tls:
-        mode: Terminate
-        certificateRefs:
-          - kind: Secret
-            name: retail-prod-portal-tls
+    - name: tcp
+      port: 9000
+      protocol: TCP
       allowedRoutes:
         namespaces:
           from: Same
         kinds:
-          - kind: HTTPRoute
+          - kind: TCPRoute
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: TCPRoute
+metadata:
+  name: tcp-api
+  namespace: edge-public-system
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: tcp-gateway
+      sectionName: tcp
+  rules:
+    - backendRefs:
+        - group: ""
+          kind: Service
+          name: tcp-backend
+          port: 9000
 ```
 
 ## Guardrails and enablement

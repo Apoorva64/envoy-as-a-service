@@ -21,7 +21,7 @@ This is available through the team-facing Portal/API and Kubernetes resources de
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
-  name: shared-main
+  name: canary-route
   namespace: retail-prod
 spec:
   parentRefs:
@@ -40,11 +40,11 @@ spec:
         - group: gateway.envoyproxy.io
           kind: Backend
           name: portal-origin
-          weight: 90
+          weight: 95
         - group: gateway.envoyproxy.io
           kind: Backend
           name: portal-origin-canary
-          weight: 10
+          weight: 5
 ```
 
 ## Guardrails and enablement

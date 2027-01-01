@@ -5,7 +5,7 @@
 **Platform implementation:** HTTPRoute  
 **Status:** **Limited / constrained**
 
-This capability works today but is constrained by the current platform policy, UI or Orphan/scope rules; review the limitations below before relying on it.
+This capability is partial or constrained in this repository: some parts work through platform-admin primitives, built-in defaults or repository workflows, while full self-service or automation is not provided. Review the limitations below before relying on it.
 
 ## How this maps to this platform
 
@@ -17,24 +17,36 @@ This is available with the constraints described above; review admission policy 
 
 ## Configuration example
 
-```bash
-# Read the Gateway address reported by Envoy Gateway
-kubectl get gateway -n edge-public-system shared-public \
-  -o jsonpath='{.status.addresses}'
-
-# Verify your DNS record points at that address
-curl -vk --resolve portal.example.com:443:<gateway-address> https://portal.example.com/
-```
-
-Listener hostname:
 ```yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: ListenerSet
+metadata:
+  name: shop
+  namespace: retail-prod
 spec:
+  parentRef:
+    group: gateway.networking.k8s.io
+    kind: Gateway
+    name: shared-public
+    namespace: edge-public-system
   listeners:
-    - name: retail-prod-portal
-      hostname: portal.example.com
+    - name: retail-prod-shop
+      hostname: shop.example.com
       port: 443
       protocol: HTTPS
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: retail-prod-shop-tls
+      allowedRoutes:
+        namespaces:
+          from: Same
+        kinds:
+          - kind: HTTPRoute
 ```
+
+Each ListenerSet carries one exact hostname and its own local TLS Secret; create a matching HTTPRoute per ListenerSet (`sectionName: retail-prod-shop`).
 
 ## Guardrails and enablement
 

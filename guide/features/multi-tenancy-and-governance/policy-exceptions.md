@@ -5,7 +5,7 @@
 **Platform implementation:** PolicyException  
 **Status:** **Limited / constrained**
 
-This capability works today but is constrained by the current platform policy, UI or Orphan/scope rules; review the limitations below before relying on it.
+This capability is partial or constrained in this repository: some parts work through platform-admin primitives, built-in defaults or repository workflows, while full self-service or automation is not provided. Review the limitations below before relying on it.
 
 ## How this maps to this platform
 
@@ -15,23 +15,9 @@ The catalogue maps **Policy exceptions** to **PolicyException** (AWS/ALB equival
 
 This is available with the constraints described above; review admission policy and Portal behavior before relying on it.
 
-## Configuration example
+## Target configuration / design
 
-```yaml
-# Tenant owner creates a Namespace through Capsule with only the Tenant label
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: retail-prod
-  labels:
-    capsule.clastix.io/tenant: retail
-```
-
-Wait for initialization:
-```bash
-kubectl wait --for=jsonpath='{.metadata.annotations.edge\.example\.com/metadata-ready}'=true \
-  namespace/retail-prod --timeout=2m
-```
+**No applyable manifest exists in this repository for Policy exceptions.** The target implementation is **PolicyException**. Tenant Namespaces are denied policy objects; exceptions are handled as reviewed platform/GitOps changes. No tenant-applyable PolicyException example exists.
 
 ## Guardrails and enablement
 

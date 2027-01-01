@@ -21,24 +21,37 @@ shared admin credential. Gateway SecurityPolicy is platform-admin managed today.
 ## Target configuration / design
 
 ```yaml
-# Platform-admin managed SecurityPolicy (not a tenant-owned resource today).
+# Platform-admin target configuration (shared Gateway / platform namespace).
+# Current Kyverno policy denies this resource kind in Tenant Namespaces; a
+# platform administrator must qualify and apply it through reviewed GitOps.
+# OAuth2 client-credentials access tokens are validated as JWTs with scope checks.
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: SecurityPolicy
 metadata:
-  name: api-jwt
-  namespace: retail-prod
+  name: shared-public-m2m
+  namespace: edge-public-system
 spec:
   targetRefs:
     - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: shared-main
+      kind: Gateway
+      name: shared-public
   jwt:
     providers:
       - name: keycloak
         issuer: https://keycloak.example.com/realms/customers
-        audiences: [edge-api]
         remoteJWKS:
           uri: https://keycloak.example.com/realms/customers/protocol/openid-connect/certs
+        audiences:
+          - edge-api
+  authorization:
+    defaultAction: Deny
+    rules:
+      - action: Allow
+        principal:
+          jwt:
+            provider: keycloak
+            scopes:
+              - orders.write
 ```
 
 ## Guardrails and enablement

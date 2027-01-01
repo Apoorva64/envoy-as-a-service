@@ -315,16 +315,19 @@ traffic is governed by the Cilium policies in section 8.
 The platform does not create or update DNS records.
 
 ```bash
-# Shared Gateway address
+# Dedicated Gateway address (readable by Tenant members in their own Namespace)
+kubectl get gateway web -n retail-prod -o jsonpath='{.status.addresses}'
+
+# Shared Gateway addresses (platform-admin read; Tenant users use Admin console
+# -> Gateways & egress -> Shared Gateways or ask a platform administrator)
 kubectl get gateway shared-public -n edge-public-system -o jsonpath='{.status.addresses}'
 kubectl get gateway shared-private -n edge-private-system -o jsonpath='{.status.addresses}'
-
-# Dedicated Gateway address
-kubectl get gateway web -n retail-prod -o jsonpath='{.status.addresses}'
 ```
 
 Create an A/AAAA/CNAME/alias record for your hostname pointing at the reported
-Gateway address(es) using your team's DNS provider. You own TTLs, rotation,
+Gateway address(es) using your team's DNS provider. Tenant members cannot list
+Gateways in the platform namespaces; use the Admin console or ask a platform
+administrator for shared Gateway addresses. You own TTLs, rotation,
 health/failover and cleanup. Do not point DNS at a Gateway before Envoy Gateway
 reports addresses/Programmed status.
 
@@ -497,9 +500,10 @@ kubectl apply --server-side --field-manager=portal-team -n "$NS" -f examples/tea
 
 # 4. Status and DNS
 kubectl get listenerset portal -n "$NS" -o yaml
-kubectl get gateway shared-public -n edge-public-system -o yaml
+kubectl get gateway web -n "$NS" -o yaml   # dedicated Gateway, if created
 kubectl get httproute main -n "$NS" -o yaml
 kubectl get certificate -n "$NS" -o yaml
+# Shared Gateway address is platform-admin read: ask an administrator or use /admin.
 ```
 
 Expected status: ListenerSet listener `Accepted=True`, `ResolvedRefs=True`,

@@ -18,18 +18,19 @@ Envoy Gateway/Kubernetes supports this capability, but current Tenant policy doe
 ## Target configuration / design
 
 ```yaml
-# Platform-admin target configuration (not enabled for Tenant self-service by
-# current Kyverno policy). Local rate limit example using Envoy Gateway.
+# Platform-admin target configuration (shared Gateway / platform namespace).
+# Current Kyverno policy denies this resource kind in Tenant Namespaces; a
+# platform administrator must qualify and apply it through reviewed GitOps.
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: BackendTrafficPolicy
 metadata:
-  name: portal-rate-limit
-  namespace: retail-prod
+  name: shared-public-local-rl
+  namespace: edge-public-system
 spec:
   targetRefs:
     - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: shared-main
+      kind: Gateway
+      name: shared-public
   rateLimit:
     local:
       rules:

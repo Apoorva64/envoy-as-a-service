@@ -18,12 +18,13 @@ Envoy Gateway/Kubernetes supports this capability, but current Tenant policy doe
 ## Target configuration / design
 
 ```yaml
-# Platform-admin example only: current Kyverno edge-httproute-rules denies
-# route.filters in Tenant Namespaces until this capability is qualified.
+# Platform-admin target configuration. Current Kyverno policy
+# edge-httproute-rules denies this route filter/match in Tenant Namespaces;
+# qualify it before enabling for tenants.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
-  name: shared-main
+  name: host-rewrite
   namespace: retail-prod
 spec:
   parentRefs:
@@ -34,16 +35,19 @@ spec:
   hostnames:
     - portal.example.com
   rules:
-    - filters:
-        - type: RequestHeaderModifier
-          requestHeaderModifier:
-            set:
-              - name: X-Edge-Route
-                value: portal
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            hostname: portal.origin.example.net
       backendRefs:
         - group: gateway.envoyproxy.io
           kind: Backend
           name: portal-origin
+          weight: 100
 ```
 
 ## Guardrails and enablement

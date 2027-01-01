@@ -18,24 +18,33 @@ This capability is not implemented in this repository yet; it is a roadmap/targe
 ## Target configuration / design
 
 ```yaml
-# Platform-admin target configuration: EnvoyExtensionPolicy is platform-owned;
-# current Kyverno edge-disable-unreviewed-extensions denies it in Tenant Namespaces.
+# Platform-admin target configuration (shared Gateway / platform namespace).
+# Current Kyverno policy denies this resource kind in Tenant Namespaces; a
+# platform administrator must qualify and apply it through reviewed GitOps.
+# Target only: Envoy runs ext_proc filters in order; parallel fan-out needs an external orchestrator.
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: EnvoyExtensionPolicy
 metadata:
-  name: portal-ext-proc
-  namespace: retail-prod
+  name: shared-public-multi-extproc
+  namespace: edge-public-system
 spec:
   targetRefs:
     - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: shared-main
+      kind: Gateway
+      name: shared-public
   extProc:
     - backendRefs:
         - group: ""
           kind: Service
-          name: portal-ext-proc
+          name: enrichment-a
           port: 9000
+      failOpen: false
+    - backendRefs:
+        - group: ""
+          kind: Service
+          name: enrichment-b
+          port: 9000
+      failOpen: false
 ```
 
 ## Guardrails and enablement

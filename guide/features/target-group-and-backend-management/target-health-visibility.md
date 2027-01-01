@@ -5,7 +5,7 @@
 **Platform implementation:** Envoy health metrics  
 **Status:** **Limited / constrained**
 
-This capability works today but is constrained by the current platform policy, UI or Orphan/scope rules; review the limitations below before relying on it.
+This capability is partial or constrained in this repository: some parts work through platform-admin primitives, built-in defaults or repository workflows, while full self-service or automation is not provided. Review the limitations below before relying on it.
 
 ## How this maps to this platform
 
@@ -17,20 +17,11 @@ This is available with the constraints described above; review admission policy 
 
 ## Configuration example
 
-```yaml
-apiVersion: gateway.envoyproxy.io/v1alpha1
-kind: Backend
-metadata:
-  name: portal-origin
-  namespace: retail-prod
-spec:
-  endpoints:
-    - fqdn:
-        hostname: portal.origin.example.net
-        port: 443
-  tls:
-    sni: portal.origin.example.net
-    wellKnownCACertificates: System
+```bash
+# Works for a Tenant user (read-only Backend status/events).
+kubectl get backend portal-origin -n retail-prod -o jsonpath='{.status.conditions}{"\n"}'
+kubectl get events -n retail-prod --sort-by=.lastTimestamp
+# Deeper Envoy target health metrics require the platform observability pipeline.
 ```
 
 ## Guardrails and enablement

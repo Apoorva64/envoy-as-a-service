@@ -17,21 +17,11 @@ This is available through the team-facing Portal/API and Kubernetes resources de
 
 ## Configuration example
 
-```yaml
-# Tenant owner creates a Namespace through Capsule with only the Tenant label
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: retail-prod
-  labels:
-    capsule.clastix.io/tenant: retail
+```bash
+kubectl get resourcequota edge-objects -n retail-prod -o yaml
 ```
 
-Wait for initialization:
-```bash
-kubectl wait --for=jsonpath='{.metadata.annotations.edge\.example\.com/metadata-ready}'=true \
-  namespace/retail-prod --timeout=2m
-```
+Initializer sets `count/httproutes.gateway.networking.k8s.io` to 50.
 
 ## Guardrails and enablement
 

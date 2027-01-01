@@ -27,6 +27,8 @@ metadata:
   namespace: retail-prod
 spec:
   parentRef:
+    group: gateway.networking.k8s.io
+    kind: Gateway
     name: shared-public
     namespace: edge-public-system
   listeners:

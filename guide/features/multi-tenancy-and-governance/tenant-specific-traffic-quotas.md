@@ -17,21 +17,7 @@ This capability is not implemented in this repository yet; it is a roadmap/targe
 
 ## Target configuration / design
 
-```yaml
-# Tenant owner creates a Namespace through Capsule with only the Tenant label
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: retail-prod
-  labels:
-    capsule.clastix.io/tenant: retail
-```
-
-Wait for initialization:
-```bash
-kubectl wait --for=jsonpath='{.metadata.annotations.edge\.example\.com/metadata-ready}'=true \
-  namespace/retail-prod --timeout=2m
-```
+**No applyable manifest exists in this repository for Tenant-specific traffic quotas.** The target implementation is **Global rate limiting**. No global rate-limit service/Redis is deployed; use platform-admin local BackendTrafficPolicy limits or integrate the Envoy Gateway global rate-limit service.
 
 ## Guardrails and enablement
 

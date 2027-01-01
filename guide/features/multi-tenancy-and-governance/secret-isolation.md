@@ -17,20 +17,11 @@ This is available through the team-facing Portal/API and Kubernetes resources de
 
 ## Configuration example
 
-```yaml
-# Tenant owner creates a Namespace through Capsule with only the Tenant label
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: retail-prod
-  labels:
-    capsule.clastix.io/tenant: retail
-```
-
-Wait for initialization:
 ```bash
-kubectl wait --for=jsonpath='{.metadata.annotations.edge\.example\.com/metadata-ready}'=true \
-  namespace/retail-prod --timeout=2m
+# Namespace-scoped Secrets; Portal API never returns Secrets.
+kubectl create secret generic issuer-credentials \
+  --from-literal=username=demo --from-literal=password=replace-me -n retail-prod
+kubectl auth can-i get secrets -n finance-prod   # expected: no
 ```
 
 ## Guardrails and enablement

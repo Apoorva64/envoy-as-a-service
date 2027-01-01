@@ -17,32 +17,12 @@ This is available through the team-facing Portal/API and Kubernetes resources de
 
 ## Configuration example
 
-```yaml
-apiVersion: gateway.networking.k8s.io/v1
-kind: Gateway
-metadata:
-  name: web
-  namespace: retail-prod
-spec:
-  gatewayClassName: edge-public
-  listeners:
-    - name: web
-      hostname: dedicated.example.com
-      port: 443
-      protocol: HTTPS
-      tls:
-        mode: Terminate
-        certificateRefs:
-          - kind: Secret
-            name: web-tls
-      allowedRoutes:
-        namespaces:
-          from: Same
-        kinds:
-          - kind: HTTPRoute
+```bash
+# IPv4 is the default address family in the sandbox; read the address from the
+# dedicated Gateway or from the platform administrator for a shared Gateway.
+kubectl get gateway web -n retail-prod -o jsonpath='{.status.addresses[0].type} {.status.addresses[0].value}'
+# Output example: IPAddress 172.30.0.202
 ```
-
-Verify with `kubectl get gateway -n retail-prod web -o yaml` or the Portal Gateways tab; status conditions show `Accepted`/`Programmed` and addresses.
 
 ## Guardrails and enablement
 

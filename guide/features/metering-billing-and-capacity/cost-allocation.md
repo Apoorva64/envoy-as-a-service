@@ -17,16 +17,7 @@ This capability is not implemented in this repository yet; it is a roadmap/targe
 
 ## Target configuration / design
 
-Target metering inputs (not yet assembled into a billing API):
-- Envoy Gateway metrics: requests, connections, bytes, errors and latency;
-- Kubernetes metrics: CPU, memory, replica capacity;
-- Gateway uptime and reserved replica configuration;
-- optional OpenCost for cost allocation;
-- Prometheus alerting for usage budgets.
-
-Today teams and operators can inspect resource usage and Kubernetes Events in the
-Portal; Envoy metrics become available once the platform configures its telemetry
-pipeline.
+**No applyable manifest exists in this repository for Cost allocation.** The target implementation is **OpenCost**. No OpenCost/cost-allocation controller is deployed.
 
 ## Guardrails and enablement
 

@@ -18,7 +18,7 @@ This is available through the team-facing Portal/API and Kubernetes resources de
 ## Configuration example
 
 ```yaml
-# Available today: per-request timeout on HTTPRoute (1-60 seconds)
+# Tenant policy allows request timeout 1s-60s and forbids backendRequest.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -30,14 +30,20 @@ spec:
       kind: ListenerSet
       name: portal
       sectionName: retail-prod-portal
-  hostnames: [portal.example.com]
+  hostnames:
+    - portal.example.com
   rules:
-    - timeouts:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      timeouts:
         request: 15s
       backendRefs:
         - group: gateway.envoyproxy.io
           kind: Backend
           name: portal-origin
+          weight: 100
 ```
 
 ## Guardrails and enablement

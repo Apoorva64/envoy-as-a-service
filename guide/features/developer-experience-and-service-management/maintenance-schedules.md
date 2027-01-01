@@ -17,17 +17,7 @@ This capability is not implemented in this repository yet; it is a roadmap/targe
 
 ## Target configuration / design
 
-```bash
-# Portal API read
-curl -sS -H "Authorization: Bearer $TOKEN" \
-  "$EDGE/api/v1/namespaces/retail-prod/overview" | jq 'keys'
-
-# Server-side dry-run admission validation
-kubectl apply --dry-run=server -f backend.yaml
-
-# In-product guide
-open "$EDGE/guide"
-```
+**No applyable manifest exists in this repository for Maintenance schedules.** The target implementation is **Platform controller**. No maintenance-window controller is deployed. Use GitOps-driven changes or an HTTPRouteFilter DirectResponse maintenance page during a planned window.
 
 ## Guardrails and enablement
 

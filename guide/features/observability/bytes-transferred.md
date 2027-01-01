@@ -17,16 +17,7 @@ Envoy Gateway/Kubernetes supports this capability, but current Tenant policy doe
 
 ## Target configuration / design
 
-```bash
-# Current repository observability overlay (requires Prometheus Operator CRDs)
-kubectl apply -k observability/paris
-
-# Check controller metrics endpoint if scraped
-curl -s http://<controller-pod>:8080/metrics | head
-```
-
-`observability/paris/README.md` describes wiring Envoy Gateway metrics, logs and
-traces and redacting credentials/cookies in the telemetry pipeline.
+**No applyable manifest exists in this repository for Bytes transferred.** The target implementation is **Envoy metrics**. No metrics pipeline is deployed. Target Envoy counters: `envoy_http_downstream_cx_rx_bytes_total` and `envoy_http_downstream_cx_tx_bytes_total`.
 
 ## Guardrails and enablement
 

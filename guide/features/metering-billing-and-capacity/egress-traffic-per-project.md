@@ -5,7 +5,7 @@
 **Platform implementation:** Envoy metrics  
 **Status:** **Limited / constrained**
 
-This capability works today but is constrained by the current platform policy, UI or Orphan/scope rules; review the limitations below before relying on it.
+This capability is partial or constrained in this repository: some parts work through platform-admin primitives, built-in defaults or repository workflows, while full self-service or automation is not provided. Review the limitations below before relying on it.
 
 ## How this maps to this platform
 
@@ -15,18 +15,9 @@ The catalogue maps **Egress traffic per project** to **Envoy metrics** (AWS/ALB 
 
 This is available with the constraints described above; review admission policy and Portal behavior before relying on it.
 
-## Configuration example
+## Target configuration / design
 
-Target metering inputs (not yet assembled into a billing API):
-- Envoy Gateway metrics: requests, connections, bytes, errors and latency;
-- Kubernetes metrics: CPU, memory, replica capacity;
-- Gateway uptime and reserved replica configuration;
-- optional OpenCost for cost allocation;
-- Prometheus alerting for usage budgets.
-
-Today teams and operators can inspect resource usage and Kubernetes Events in the
-Portal; Envoy metrics become available once the platform configures its telemetry
-pipeline.
+**No applyable manifest exists in this repository for Egress traffic per project.** The target implementation is **Envoy metrics**. No egress metering controller exists. Target Envoy/Cilium flow metrics joined to Tenant/Namespace labels in the platform telemetry layer.
 
 ## Guardrails and enablement
 

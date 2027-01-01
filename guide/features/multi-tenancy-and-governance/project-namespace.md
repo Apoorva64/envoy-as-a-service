@@ -19,20 +19,16 @@ CA copies and protected metadata.
 ## Configuration example
 
 ```yaml
-# Tenant owner creates a Namespace through Capsule with only the Tenant label
+# Tenant owner creates a Namespace through Capsule with only the Tenant label.
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: retail-prod
+  name: retail-staging
   labels:
     capsule.clastix.io/tenant: retail
 ```
 
-Wait for initialization:
-```bash
-kubectl wait --for=jsonpath='{.metadata.annotations.edge\.example\.com/metadata-ready}'=true \
-  namespace/retail-prod --timeout=2m
-```
+Wait for `metadata-ready=true` with `kubectl wait --for=jsonpath='{.metadata.annotations.edge\.example\.com/metadata-ready}'=true namespace/retail-staging --timeout=2m`.
 
 ## Guardrails and enablement
 

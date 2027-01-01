@@ -22,40 +22,44 @@ own OIDC login session.
 and is not in the `edge-editor` RBAC; platform administrators own and qualify this
 policy in the current repository.
 
-```yaml
-apiVersion: gateway.envoyproxy.io/v1alpha1
-kind: SecurityPolicy
-metadata:
-  name: api-jwt
-  namespace: retail-prod
-spec:
-  targetRefs:
-    - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: shared-main
-  jwt:
-    providers:
-      - name: keycloak
-        issuer: https://keycloak.example.com/realms/customers
-        audiences:
-          - edge-api
-        remoteJWKS:
-          uri: https://keycloak.example.com/realms/customers/protocol/openid-connect/certs
-          cacheDuration: 300s
-        claimToHeaders:
-          - header: x-auth-user
-            claim: preferred_username
-```
-
 Clients send `Authorization: Bearer <token>`. By default a missing/invalid token is
 rejected; `jwt.optional: true` allows missing tokens (invalid ones still fail), and
 `claimToHeaders` forwards validated claims as request headers. Combine with
-`Authorization` rules for role/scope checks. Inspect `SecurityPolicy`/route status
+`authorization` rules for role/scope checks. Inspect `SecurityPolicy`/route status
 and the Portal **Events** tab for `JWT`/configuration errors.
 
 For local Portal/API bearer tokens, see [CLI and API automation](/guide/api-automation);
 those tokens authenticate the Portal API, not the data-plane JWT filter unless the
 same issuer/audience is configured in the Gateway SecurityPolicy.
+
+## Target configuration / design
+
+```yaml
+# Platform-admin target configuration (shared Gateway / platform namespace).
+# Current Kyverno policy denies this resource kind in Tenant Namespaces; a
+# platform administrator must qualify and apply it through reviewed GitOps.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: shared-public-jwt
+  namespace: edge-public-system
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: shared-public
+  jwt:
+    providers:
+      - name: keycloak
+        issuer: https://keycloak.example.com/realms/customers
+        remoteJWKS:
+          uri: https://keycloak.example.com/realms/customers/protocol/openid-connect/certs
+        audiences:
+          - edge-api
+        claimToHeaders:
+          - header: x-auth-user
+            claim: preferred_username
+```
 
 ## Guardrails and enablement
 

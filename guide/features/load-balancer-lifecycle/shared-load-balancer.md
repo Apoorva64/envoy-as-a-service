@@ -19,30 +19,32 @@ This is available through the team-facing Portal/API and Kubernetes resources de
 
 ```yaml
 apiVersion: gateway.networking.k8s.io/v1
-kind: Gateway
+kind: ListenerSet
 metadata:
-  name: web
+  name: portal
   namespace: retail-prod
 spec:
-  gatewayClassName: edge-public
+  parentRef:
+    group: gateway.networking.k8s.io
+    kind: Gateway
+    name: shared-public
+    namespace: edge-public-system
   listeners:
-    - name: web
-      hostname: dedicated.example.com
+    - name: retail-prod-portal
+      hostname: portal.example.com
       port: 443
       protocol: HTTPS
       tls:
         mode: Terminate
         certificateRefs:
           - kind: Secret
-            name: web-tls
+            name: retail-prod-portal-tls
       allowedRoutes:
         namespaces:
           from: Same
         kinds:
           - kind: HTTPRoute
 ```
-
-Verify with `kubectl get gateway -n retail-prod web -o yaml` or the Portal Gateways tab; status conditions show `Accepted`/`Programmed` and addresses.
 
 ## Guardrails and enablement
 

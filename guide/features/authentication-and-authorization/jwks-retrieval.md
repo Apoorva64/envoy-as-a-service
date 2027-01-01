@@ -18,16 +18,35 @@ custom trust can be configured with BackendTLSConfig/BackendSettings for the rem
 JWKS backend. `localJWKS` can reference an inline JWKS or a ConfigMap key `jwks`
 for providers where remote fetch is not desirable.
 
-```yaml
-remoteJWKS:
-  uri: https://keycloak.example.com/realms/customers/protocol/openid-connect/certs
-  cacheDuration: 300s
-  failedRefetchDuration: 5s
-```
-
 If tokens validate after key rotation events, check `SecurityPolicy`/HTTPRoute
 status, Events and network egress from the Envoy proxy to the JWKS URL. Current
 Tenant policy denies `SecurityPolicy`; this is a platform-admin configuration.
+
+## Target configuration / design
+
+```yaml
+# Platform-admin target configuration (shared Gateway / platform namespace).
+# Current Kyverno policy denies this resource kind in Tenant Namespaces; a
+# platform administrator must qualify and apply it through reviewed GitOps.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: shared-public-jwks
+  namespace: edge-public-system
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: shared-public
+  jwt:
+    providers:
+      - name: keycloak
+        issuer: https://keycloak.example.com/realms/customers
+        remoteJWKS:
+          uri: https://keycloak.example.com/realms/customers/protocol/openid-connect/certs
+          cacheDuration: 300s
+          failedRefetchDuration: 5s
+```
 
 ## Guardrails and enablement
 

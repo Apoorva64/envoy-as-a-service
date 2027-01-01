@@ -18,30 +18,26 @@ Envoy Gateway/Kubernetes supports this capability, but current Tenant policy doe
 ## Target configuration / design
 
 ```yaml
-apiVersion: cert-manager.io/v1
-kind: Issuer
+# Platform-admin target configuration (shared Gateway / platform namespace).
+# Current Kyverno policy denies this resource kind in Tenant Namespaces; a
+# platform administrator must qualify and apply it through reviewed GitOps.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: ClientTrafficPolicy
 metadata:
-  name: portal-issuer
-  namespace: retail-prod
+  name: shared-public-ciphers
+  namespace: edge-public-system
 spec:
-  selfSigned: {}
----
-apiVersion: cert-manager.io/v1
-kind: Certificate
-metadata:
-  name: portal-tls
-  namespace: retail-prod
-spec:
-  secretName: retail-prod-portal-tls
-  dnsNames:
-    - portal.example.com
-  issuerRef:
-    group: cert-manager.io
-    kind: Issuer
-    name: portal-issuer
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: shared-public
+  tls:
+    minVersion: "1.2"
+    maxVersion: "1.2"
+    ciphers:
+      - ECDHE-ECDSA-AES128-GCM-SHA256
+      - ECDHE-RSA-AES128-GCM-SHA256
 ```
-
-Check `kubectl get certificate -n retail-prod portal-tls` or the Portal Certificates status.
 
 ## Guardrails and enablement
 

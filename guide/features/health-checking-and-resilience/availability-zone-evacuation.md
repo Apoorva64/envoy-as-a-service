@@ -17,34 +17,7 @@ This capability is not implemented in this repository yet; it is a roadmap/targe
 
 ## Target configuration / design
 
-```yaml
-# Platform-admin target configuration (not enabled for Tenant self-service by
-# current Kyverno policy). Requires platform review/qualification.
-apiVersion: gateway.envoyproxy.io/v1alpha1
-kind: BackendTrafficPolicy
-metadata:
-  name: checkout-health
-  namespace: retail-prod
-spec:
-  targetRefs:
-    - group: gateway.envoyproxy.io
-      kind: Backend
-      name: checkout-origin
-  healthCheck:
-    active:
-      type: HTTP
-      http:
-        path: /healthz
-        expectedStatuses: [200]
-      timeout: 2s
-      interval: 5s
-      unhealthyThreshold: 3
-      healthyThreshold: 2
-  retry:
-    numRetries: 2
-    retryOn:
-      triggers: [5xx, connect-failure]
-```
+**No applyable manifest exists in this repository for Availability zone evacuation.** The target implementation is **Platform controller**. No zonal-shift/evacuation controller is deployed. In a multi-zone cluster, platform admins can cordon/drain nodes and rely on Gateway/Envoy disruption budgets.
 
 ## Guardrails and enablement
 

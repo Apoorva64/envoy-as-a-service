@@ -18,33 +18,26 @@ This capability is not implemented in this repository yet; it is a roadmap/targe
 ## Target configuration / design
 
 ```yaml
-apiVersion: gateway.networking.k8s.io/v1
-kind: HTTPRoute
+# Platform-admin target configuration (shared Gateway / platform namespace).
+# Current Kyverno policy denies this resource kind in Tenant Namespaces; a
+# platform administrator must qualify and apply it through reviewed GitOps.
+# Platform-admin target: Envoy Gateway supports header-based endpoint override via
+# BackendTrafficPolicy. This is not enabled for Tenant self-service.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
 metadata:
-  name: shared-main
-  namespace: retail-prod
+  name: shared-public-endpoint-override
+  namespace: edge-public-system
 spec:
-  parentRefs:
+  targetRefs:
     - group: gateway.networking.k8s.io
-      kind: ListenerSet
-      name: portal
-      sectionName: retail-prod-portal
-  hostnames:
-    - portal.example.com
-  rules:
-    - matches:
-        - path:
-            type: PathPrefix
-            value: /
-      backendRefs:
-        - group: gateway.envoyproxy.io
-          kind: Backend
-          name: portal-origin
-          weight: 90
-        - group: gateway.envoyproxy.io
-          kind: Backend
-          name: portal-origin-canary
-          weight: 10
+      kind: Gateway
+      name: shared-public
+  loadBalancer:
+    type: RoundRobin
+    endpointOverride:
+      extractFrom:
+        - header: x-endpoint-override
 ```
 
 ## Guardrails and enablement

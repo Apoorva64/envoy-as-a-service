@@ -17,16 +17,7 @@ Envoy Gateway/Kubernetes supports this capability, but current Tenant policy doe
 
 ## Target configuration / design
 
-```bash
-# Current repository observability overlay (requires Prometheus Operator CRDs)
-kubectl apply -k observability/paris
-
-# Check controller metrics endpoint if scraped
-curl -s http://<controller-pod>:8080/metrics | head
-```
-
-`observability/paris/README.md` describes wiring Envoy Gateway metrics, logs and
-traces and redacting credentials/cookies in the telemetry pipeline.
+**No applyable manifest exists in this repository for Request trace ID.** The target implementation is **W3C Trace Context**. Envoy generates/propagates X-Request-ID by default (ClientTrafficPolicy RequestID defaults to Generate); distributed trace export is not configured. Inspect the response header with `curl -sSI https://portal.example.com/` once you can resolve the Gateway.
 
 ## Guardrails and enablement
 

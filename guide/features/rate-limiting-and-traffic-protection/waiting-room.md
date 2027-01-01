@@ -17,26 +17,7 @@ This capability is not implemented in this repository yet; it is a roadmap/targe
 
 ## Target configuration / design
 
-```yaml
-# Platform-admin target configuration (not enabled for Tenant self-service by
-# current Kyverno policy). Local rate limit example using Envoy Gateway.
-apiVersion: gateway.envoyproxy.io/v1alpha1
-kind: BackendTrafficPolicy
-metadata:
-  name: portal-rate-limit
-  namespace: retail-prod
-spec:
-  targetRefs:
-    - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: shared-main
-  rateLimit:
-    local:
-      rules:
-        - limit:
-            requests: 100
-            unit: Second
-```
+**No applyable manifest exists in this repository for Waiting room.** The target implementation is **External admission service**. No waiting-room/admission queue service is deployed; integrate an external service through ext_authz/ext_proc as a platform change.
 
 ## Guardrails and enablement
 

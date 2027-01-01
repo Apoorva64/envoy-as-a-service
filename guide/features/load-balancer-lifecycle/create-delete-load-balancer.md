@@ -42,7 +42,7 @@ spec:
           - kind: HTTPRoute
 ```
 
-Verify with `kubectl get gateway -n retail-prod web -o yaml` or the Portal Gateways tab; status conditions show `Accepted`/`Programmed` and addresses.
+To delete it after removing routes: `kubectl delete gateway web -n retail-prod`.
 
 ## Guardrails and enablement
 

@@ -18,7 +18,6 @@ This is available through the team-facing Portal/API and Kubernetes resources de
 ## Configuration example
 
 ```yaml
-# Available today: weighted Backends in an HTTPRoute
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -33,7 +32,11 @@ spec:
   hostnames:
     - portal.example.com
   rules:
-    - backendRefs:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
         - group: gateway.envoyproxy.io
           kind: Backend
           name: portal-origin

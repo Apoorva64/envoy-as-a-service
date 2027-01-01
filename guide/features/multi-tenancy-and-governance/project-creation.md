@@ -15,22 +15,41 @@ A project is a Capsule `Tenant`; an administrator
 creates it in `/admin` (Tenants → New Tenant) or via the admin API. Tenant annotations
 carry entitlements and allowed DNS zones; owners create Namespaces through Capsule.
 
-## Configuration example
+## Target configuration / design
 
 ```yaml
-# Tenant owner creates a Namespace through Capsule with only the Tenant label
-apiVersion: v1
-kind: Namespace
+# Platform-admin Tenant manifest (also creatable through /admin or the admin API).
+apiVersion: capsule.clastix.io/v1beta2
+kind: Tenant
 metadata:
-  name: retail-prod
+  name: sandbox-demo
   labels:
-    capsule.clastix.io/tenant: retail
-```
-
-Wait for initialization:
-```bash
-kubectl wait --for=jsonpath='{.metadata.annotations.edge\.example\.com/metadata-ready}'=true \
-  namespace/retail-prod --timeout=2m
+    edge.example.com/region: paris
+  annotations:
+    edge.example.com/entitlements: "shared-public,dedicated-public"
+    edge.example.com/classes: "edge-public"
+    edge.example.com/zones: "example.com"
+    edge.example.com/features: "shared-public,dedicated-public,weighted-backends,request-timeouts"
+spec:
+  namespaceOptions:
+    quota: 5
+  permissions:
+    allowOwnerPromotion: false
+  owners:
+    - kind: Group
+      name: oidc:sandbox-portal-editors
+      clusterRoles:
+        - edge-editor
+    - kind: Group
+      name: oidc:sandbox-dedicated-editors
+      clusterRoles:
+        - dedicated-gateway-editor
+  additionalRoleBindings:
+    - clusterRoleName: edge-viewer
+      subjects:
+        - kind: Group
+          name: oidc:sandbox-portal-viewers
+          apiGroup: rbac.authorization.k8s.io
 ```
 
 ## Guardrails and enablement

@@ -42,8 +42,8 @@ export function GuideShell({ slug }: { slug: string }) {
         </div>
       </header>
 
-      <main className="mx-auto grid w-full max-w-[1440px] flex-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:px-8">
-        <aside className="lg:sticky lg:top-24 lg:h-fit">
+      <main className="mx-auto grid w-full max-w-[1440px] flex-1 items-start gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:px-8">
+        <aside className="lg:sticky lg:top-20 lg:z-30 lg:max-h-[calc(100vh-10rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:pr-1 [scrollbar-width:thin]">
           <div className="rounded-xl border bg-card p-3 shadow-sm">
             <div className="px-2 pb-2">
               <div className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">

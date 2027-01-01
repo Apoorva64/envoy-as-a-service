@@ -18,30 +18,27 @@ Envoy Gateway/Kubernetes supports this capability, but current Tenant policy doe
 ## Target configuration / design
 
 ```yaml
-apiVersion: cert-manager.io/v1
-kind: Issuer
+# Platform-admin target only; create backend-client-cert (tls.crt/tls.key) in edge-public-system.
+# Platform-admin target Backend in a platform namespace. Tenant policy 15 allows
+# only sni, wellKnownCACertificates, caCertificateRefs and insecureSkipVerify in TLS.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: Backend
 metadata:
-  name: portal-issuer
-  namespace: retail-prod
+  name: mtls-origin
+  namespace: edge-public-system
 spec:
-  selfSigned: {}
----
-apiVersion: cert-manager.io/v1
-kind: Certificate
-metadata:
-  name: portal-tls
-  namespace: retail-prod
-spec:
-  secretName: retail-prod-portal-tls
-  dnsNames:
-    - portal.example.com
-  issuerRef:
-    group: cert-manager.io
-    kind: Issuer
-    name: portal-issuer
+  endpoints:
+    - fqdn:
+        hostname: partner.origin.example.net
+        port: 443
+  tls:
+    sni: partner.origin.example.net
+    wellKnownCACertificates: System
+    clientCertificateRef:
+      group: ""
+      kind: Secret
+      name: backend-client-cert
 ```
-
-Check `kubectl get certificate -n retail-prod portal-tls` or the Portal Certificates status.
 
 ## Guardrails and enablement
 

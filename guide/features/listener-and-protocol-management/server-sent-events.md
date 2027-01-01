@@ -5,7 +5,7 @@
 **Platform implementation:** HTTPRoute  
 **Status:** **Limited / constrained**
 
-This capability works today but is constrained by the current platform policy, UI or Orphan/scope rules; review the limitations below before relying on it.
+This capability is partial or constrained in this repository: some parts work through platform-admin primitives, built-in defaults or repository workflows, while full self-service or automation is not provided. Review the limitations below before relying on it.
 
 ## How this maps to this platform
 
@@ -18,30 +18,30 @@ This is available with the constraints described above; review admission policy 
 ## Configuration example
 
 ```yaml
+# Omit timeouts.request for streaming routes; current Tenant policy caps request timeout at 60s when set.
 apiVersion: gateway.networking.k8s.io/v1
-kind: ListenerSet
+kind: HTTPRoute
 metadata:
-  name: portal
+  name: sse-route
   namespace: retail-prod
 spec:
-  parentRef:
-    name: shared-public
-    namespace: edge-public-system
-  listeners:
-    - name: retail-prod-portal
-      hostname: portal.example.com
-      port: 443
-      protocol: HTTPS
-      tls:
-        mode: Terminate
-        certificateRefs:
-          - kind: Secret
-            name: retail-prod-portal-tls
-      allowedRoutes:
-        namespaces:
-          from: Same
-        kinds:
-          - kind: HTTPRoute
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: ListenerSet
+      name: portal
+      sectionName: retail-prod-portal
+  hostnames:
+    - portal.example.com
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /events
+      backendRefs:
+        - group: gateway.envoyproxy.io
+          kind: Backend
+          name: portal-origin
+          weight: 100
 ```
 
 ## Guardrails and enablement

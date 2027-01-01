@@ -5,7 +5,7 @@
 **Platform implementation:** cert-manager webhook  
 **Status:** **Limited / constrained**
 
-This capability works today but is constrained by the current platform policy, UI or Orphan/scope rules; review the limitations below before relying on it.
+This capability is partial or constrained in this repository: some parts work through platform-admin primitives, built-in defaults or repository workflows, while full self-service or automation is not provided. Review the limitations below before relying on it.
 
 ## How this maps to this platform
 
@@ -18,30 +18,25 @@ This is available with the constraints described above; review admission policy 
 ## Configuration example
 
 ```yaml
+# Replace the ACME server/email as appropriate; for DNS-01 configure a solver and credentials via kubectl.
+# A local namespaced ACME Issuer is allowed; external cert-manager issuer
+# plugins/ClusterIssuers remain platform-admin owned.
 apiVersion: cert-manager.io/v1
 kind: Issuer
 metadata:
-  name: portal-issuer
+  name: portal-acme
   namespace: retail-prod
 spec:
-  selfSigned: {}
----
-apiVersion: cert-manager.io/v1
-kind: Certificate
-metadata:
-  name: portal-tls
-  namespace: retail-prod
-spec:
-  secretName: retail-prod-portal-tls
-  dnsNames:
-    - portal.example.com
-  issuerRef:
-    group: cert-manager.io
-    kind: Issuer
-    name: portal-issuer
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    email: team@example.com
+    privateKeySecretRef:
+      name: portal-acme-account-key
+    solvers:
+      - http01:
+          ingress:
+            ingressClassName: envoy
 ```
-
-Check `kubectl get certificate -n retail-prod portal-tls` or the Portal Certificates status.
 
 ## Guardrails and enablement
 

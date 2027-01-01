@@ -18,32 +18,26 @@ Envoy Gateway/Kubernetes supports this capability, but current Tenant policy doe
 ## Target configuration / design
 
 ```yaml
-# Platform-admin target configuration (not enabled for Tenant self-service by
-# current Kyverno policy). Requires platform review/qualification.
+# Platform-admin target configuration (shared Gateway / platform namespace).
+# Current Kyverno policy denies this resource kind in Tenant Namespaces; a
+# platform administrator must qualify and apply it through reviewed GitOps.
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: BackendTrafficPolicy
 metadata:
-  name: checkout-health
-  namespace: retail-prod
+  name: shared-public-retry-backoff
+  namespace: edge-public-system
 spec:
   targetRefs:
-    - group: gateway.envoyproxy.io
-      kind: Backend
-      name: checkout-origin
-  healthCheck:
-    active:
-      type: HTTP
-      http:
-        path: /healthz
-        expectedStatuses: [200]
-      timeout: 2s
-      interval: 5s
-      unhealthyThreshold: 3
-      healthyThreshold: 2
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: shared-public
   retry:
-    numRetries: 2
-    retryOn:
-      triggers: [5xx, connect-failure]
+    numRetries: 3
+    perRetry:
+      timeout: 2s
+      backOff:
+        baseInterval: 100ms
+        maxInterval: 1s
 ```
 
 ## Guardrails and enablement

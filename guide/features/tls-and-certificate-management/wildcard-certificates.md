@@ -5,7 +5,7 @@
 **Platform implementation:** cert-manager  
 **Status:** **Limited / constrained**
 
-This capability works today but is constrained by the current platform policy, UI or Orphan/scope rules; review the limitations below before relying on it.
+This capability is partial or constrained in this repository: some parts work through platform-admin primitives, built-in defaults or repository workflows, while full self-service or automation is not provided. Review the limitations below before relying on it.
 
 ## How this maps to this platform
 
@@ -18,30 +18,23 @@ This is available with the constraints described above; review admission policy 
 ## Configuration example
 
 ```yaml
-apiVersion: cert-manager.io/v1
-kind: Issuer
-metadata:
-  name: portal-issuer
-  namespace: retail-prod
-spec:
-  selfSigned: {}
----
+# A wildcard certificate can be issued by cert-manager and referenced by an exact
+# hostname listener; wildcard listener hostnames themselves are denied for tenants.
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
-  name: portal-tls
+  name: wildcard-tls
   namespace: retail-prod
 spec:
-  secretName: retail-prod-portal-tls
+  secretName: retail-prod-wildcard-tls
   dnsNames:
-    - portal.example.com
+    - "*.example.com"
+    - "example.com"
   issuerRef:
     group: cert-manager.io
     kind: Issuer
     name: portal-issuer
 ```
-
-Check `kubectl get certificate -n retail-prod portal-tls` or the Portal Certificates status.
 
 ## Guardrails and enablement
 

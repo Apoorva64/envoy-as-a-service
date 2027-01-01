@@ -10,7 +10,7 @@ example or target design. Each feature has its own page at
 | Status | Meaning |
 |---|---|
 | **Available** | This capability is implemented in the repository and can be used through the Portal/API or Kubernetes resources as described below. |
-| **Limited / constrained** | This capability works today but is constrained by the current platform policy, UI or Orphan/scope rules; review the limitations below before relying on it. |
+| **Limited / constrained** | This capability is partial or constrained in this repository: some parts work through platform-admin primitives, built-in defaults or repository workflows, while full self-service or automation is not provided. Review the limitations below before relying on it. |
 | **Envoy Gateway / admin-managed** | Envoy Gateway or Kubernetes supports this capability, but it is not exposed to Tenant self-service in this repository. Current Kyverno admission and/or team RBAC restrict or require platform-admin ownership; a reviewed platform change is needed to enable it for tenants. |
 | **Not implemented (roadmap)** | This is a target capability from the ALB feature catalogue. It is not implemented in this repository yet and requires a platform controller, extension, infrastructure integration or roadmap work. |
 

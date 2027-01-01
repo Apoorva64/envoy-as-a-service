@@ -15,24 +15,35 @@ Envoy Gateway validates issuer/audience/JWKS with
 `SecurityPolicy.spec.jwt`. For fine-grained claim/role checks use
 `SecurityPolicy.spec.authorization` rules with `principal.jwt`/claims, or extract
 claims to headers with `claimToHeaders` and enforce with an external authorizer.
-A rule-based claim check example (platform-admin managed) adds an Authorization
-section alongside JWT:
+A rule-based claim check (platform-admin managed) adds an `authorization` section
+alongside JWT in the target configuration below:
+
+Check the exact claim structure of your IdP and test with allowed/denied tokens.
+Current Kyverno policy denies `SecurityPolicy` in Tenant Namespaces; this is
+platform-admin managed.
+
+## Target configuration / design
 
 ```yaml
+# Platform-admin target configuration (shared Gateway / platform namespace).
+# Current Kyverno policy denies this resource kind in Tenant Namespaces; a
+# platform administrator must qualify and apply it through reviewed GitOps.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: shared-public-jwt-claims
+  namespace: edge-public-system
 spec:
   targetRefs:
     - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: shared-main
+      kind: Gateway
+      name: shared-public
   jwt:
     providers:
       - name: keycloak
         issuer: https://keycloak.example.com/realms/customers
         remoteJWKS:
           uri: https://keycloak.example.com/realms/customers/protocol/openid-connect/certs
-        claimToHeaders:
-          - header: x-auth-user
-            claim: preferred_username
   authorization:
     defaultAction: Deny
     rules:
@@ -43,12 +54,9 @@ spec:
             claims:
               - name: realm_access.roles
                 valueType: StringArray
-                values: [edge-admin]
+                values:
+                  - edge-admin
 ```
-
-Check the exact claim structure of your IdP and test with allowed/denied tokens.
-Current Kyverno policy denies `SecurityPolicy` in Tenant Namespaces; this is
-platform-admin managed.
 
 ## Guardrails and enablement
 

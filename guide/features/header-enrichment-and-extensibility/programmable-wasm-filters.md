@@ -18,24 +18,28 @@ This capability is not implemented in this repository yet; it is a roadmap/targe
 ## Target configuration / design
 
 ```yaml
-# Platform-admin target configuration: EnvoyExtensionPolicy is platform-owned;
-# current Kyverno edge-disable-unreviewed-extensions denies it in Tenant Namespaces.
+# Platform-admin target configuration (shared Gateway / platform namespace).
+# Current Kyverno policy denies this resource kind in Tenant Namespaces; a
+# platform administrator must qualify and apply it through reviewed GitOps.
+# Target only: replace the image URL/SHA with a platform-approved Wasm module.
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: EnvoyExtensionPolicy
 metadata:
-  name: portal-ext-proc
-  namespace: retail-prod
+  name: shared-public-wasm
+  namespace: edge-public-system
 spec:
   targetRefs:
     - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: shared-main
-  extProc:
-    - backendRefs:
-        - group: ""
-          kind: Service
-          name: portal-ext-proc
-          port: 9000
+      kind: Gateway
+      name: shared-public
+  wasm:
+    - name: edge-custom-filter
+      code:
+        type: Image
+        image:
+          url: registry.example.com/edge/custom-filter:1.0.0
+          sha256: "0000000000000000000000000000000000000000000000000000000000000000"
+      failOpen: false
 ```
 
 ## Guardrails and enablement

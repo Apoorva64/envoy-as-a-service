@@ -5,7 +5,7 @@
 **Platform implementation:** Endpoint lifecycle controller  
 **Status:** **Limited / constrained**
 
-This capability works today but is constrained by the current platform policy, UI or Orphan/scope rules; review the limitations below before relying on it.
+This capability is partial or constrained in this repository: some parts work through platform-admin primitives, built-in defaults or repository workflows, while full self-service or automation is not provided. Review the limitations below before relying on it.
 
 ## How this maps to this platform
 
@@ -15,35 +15,21 @@ The catalogue maps **Target draining** to **Endpoint lifecycle controller** (AWS
 
 This is available with the constraints described above; review admission policy and Portal behavior before relying on it.
 
-## Configuration example
+## Target configuration / design
 
 ```yaml
-# Platform-admin target configuration (not enabled for Tenant self-service by
-# current Kyverno policy). Requires platform review/qualification.
+# Platform-admin target configuration; the shipped profiles keep Envoy defaults.
+# Platform-admin target in envoy-gateway-system: tune Envoy proxy drain timing.
 apiVersion: gateway.envoyproxy.io/v1alpha1
-kind: BackendTrafficPolicy
+kind: EnvoyProxy
 metadata:
-  name: checkout-health
-  namespace: retail-prod
+  name: public-profile
+  namespace: envoy-gateway-system
 spec:
-  targetRefs:
-    - group: gateway.envoyproxy.io
-      kind: Backend
-      name: checkout-origin
-  healthCheck:
-    active:
-      type: HTTP
-      http:
-        path: /healthz
-        expectedStatuses: [200]
-      timeout: 2s
-      interval: 5s
-      unhealthyThreshold: 3
-      healthyThreshold: 2
-  retry:
-    numRetries: 2
-    retryOn:
-      triggers: [5xx, connect-failure]
+  shutdown:
+    drainTimeout: 30s
+    minDrainDuration: 5s
+    healthCheckFailureDelay: 3s
 ```
 
 ## Guardrails and enablement

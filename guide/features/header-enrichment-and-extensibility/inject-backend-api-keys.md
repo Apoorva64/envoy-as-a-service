@@ -18,24 +18,58 @@ Envoy Gateway/Kubernetes supports this capability, but current Tenant policy doe
 ## Target configuration / design
 
 ```yaml
-# Platform-admin target configuration: EnvoyExtensionPolicy is platform-owned;
-# current Kyverno edge-disable-unreviewed-extensions denies it in Tenant Namespaces.
-apiVersion: gateway.envoyproxy.io/v1alpha1
-kind: EnvoyExtensionPolicy
+# Platform-admin target configuration. Current Kyverno policy
+# edge-httproute-rules denies this route filter/match in Tenant Namespaces;
+# qualify it before enabling for tenants.
+apiVersion: v1
+kind: Secret
 metadata:
-  name: portal-ext-proc
+  name: upstream-api-key
+  namespace: retail-prod
+type: Opaque
+stringData:
+  credential: replace-with-upstream-api-key
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: HTTPRouteFilter
+metadata:
+  name: inject-api-key
   namespace: retail-prod
 spec:
-  targetRefs:
+  credentialInjection:
+    header: X-API-Key
+    overwrite: true
+    credential:
+      valueRef:
+        group: ""
+        kind: Secret
+        name: upstream-api-key
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: api-key-route
+  namespace: retail-prod
+spec:
+  parentRefs:
     - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: shared-main
-  extProc:
-    - backendRefs:
-        - group: ""
-          kind: Service
-          name: portal-ext-proc
-          port: 9000
+      kind: ListenerSet
+      name: portal
+      sectionName: retail-prod-portal
+  hostnames:
+    - portal.example.com
+  rules:
+    - filters:
+        - type: ExtensionRef
+          extensionRef:
+            group: gateway.envoyproxy.io
+            kind: HTTPRouteFilter
+            name: inject-api-key
+      backendRefs:
+        - group: gateway.envoyproxy.io
+          kind: Backend
+          name: portal-origin
+          weight: 100
 ```
 
 ## Guardrails and enablement

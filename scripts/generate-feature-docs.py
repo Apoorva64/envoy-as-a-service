@@ -22,6 +22,10 @@ import re
 import shutil
 from collections import OrderedDict
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from feature_doc_examples import example_for
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "alb-featires.md"
@@ -708,7 +712,7 @@ STATUS_LABEL = {
 
 STATUS_INTRO = {
     "available": "This capability is implemented in the repository and can be used through the Portal/API or Kubernetes resources as described below.",
-    "limited": "This capability works today but is constrained by the current platform policy, UI or Orphan/scope rules; review the limitations below before relying on it.",
+    "limited": "This capability is partial or constrained in this repository: some parts work through platform-admin primitives, built-in defaults or repository workflows, while full self-service or automation is not provided. Review the limitations below before relying on it.",
     "admin": "Envoy Gateway or Kubernetes supports this capability, but it is not exposed to Tenant self-service in this repository. Current Kyverno admission and/or team RBAC restrict or require platform-admin ownership; a reviewed platform change is needed to enable it for tenants.",
     "planned": "This is a target capability from the ALB feature catalogue. It is not implemented in this repository yet and requires a platform controller, extension, infrastructure integration or roadmap work.",
 }
@@ -735,7 +739,7 @@ Do not confuse the two authentication layers:
 ### Platform-admin configuration example
 
 The OIDC client Secret contains `client-id` and `client-secret` (the keys Envoy
-Gateway expects):
+Gateway expects).
 
 ```yaml
 apiVersion: v1
@@ -813,7 +817,7 @@ spec:
 Clients send `Authorization: Bearer <token>`. By default a missing/invalid token is
 rejected; `jwt.optional: true` allows missing tokens (invalid ones still fail), and
 `claimToHeaders` forwards validated claims as request headers. Combine with
-`Authorization` rules for role/scope checks. Inspect `SecurityPolicy`/route status
+`authorization` rules for role/scope checks. Inspect `SecurityPolicy`/route status
 and the Portal **Events** tab for `JWT`/configuration errors.
 
 For local Portal/API bearer tokens, see [CLI and API automation](/guide/api-automation);
@@ -883,8 +887,8 @@ Tenant policy denies `SecurityPolicy`; this is a platform-admin configuration.""
 `SecurityPolicy.spec.jwt`. For fine-grained claim/role checks use
 `SecurityPolicy.spec.authorization` rules with `principal.jwt`/claims, or extract
 claims to headers with `claimToHeaders` and enforce with an external authorizer.
-A rule-based claim check example (platform-admin managed) adds an Authorization
-section alongside JWT:
+A rule-based claim check (platform-admin managed) adds an `authorization` section
+alongside JWT in the target configuration below:
 
 ```yaml
 spec:
@@ -1159,8 +1163,14 @@ def build():
             seen.add(slug)
             status = status_for(num, title)
             detail = DETAILS.get((num, title))
-            example = EXAMPLES.get((num, title), cat.get("example"))
-            # Custom detail pages embed their own examples; otherwise show category example.
+            if detail:
+                # All examples live in feature_doc_examples.py; remove legacy
+                # embedded code fences so each page has one reviewed example.
+                detail = re.sub(r"```.*?```", "", detail, flags=re.S).strip()
+                detail = detail.replace("The OIDC client Secret contains `client-id` and `client-secret` (the keys Envoy Gateway expects).", "The OIDC client Secret contains `client-id` and `client-secret` (the keys Envoy Gateway expects).")
+                detail = re.sub(r"High-level shape:\s*", "", detail)
+                detail = re.sub(r"\n{3,}", "\n\n", detail).strip()
+            example = example_for(num, title)
             lines = [
                 f"# {title}",
                 "",
@@ -1194,7 +1204,9 @@ def build():
                     lines.append("This capability is not implemented in this repository yet; it is a roadmap/target extension.")
                 lines.append("")
             if example:
-                heading = "## Configuration example" if status in ("available", "limited") else "## Target configuration / design"
+                fenced = example.strip().startswith("```")
+                platform_only = "Platform-admin" in example
+                heading = "## Configuration example" if fenced and status in ("available", "limited") and not platform_only else "## Target configuration / design"
                 lines += [heading, "", example.strip(), ""]
             lines += [
                 "## Guardrails and enablement",
@@ -1220,7 +1232,8 @@ def build():
                 "",
             ]
             md_path = cat_dir / f"{slug}.md"
-            md_path.write_text("\n".join(lines))
+            md_text = re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip() + "\n"
+            md_path.write_text(md_text)
             cat_obj["features"].append({
                 "id": slug,
                 "title": title,

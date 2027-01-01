@@ -21,16 +21,19 @@ This is available through the team-facing Portal/API and Kubernetes resources de
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: Backend
 metadata:
-  name: portal-origin
+  name: vm-origin
   namespace: retail-prod
 spec:
   endpoints:
     - fqdn:
-        hostname: portal.origin.example.net
+        hostname: vm.origin.corp.example.net
         port: 443
   tls:
-    sni: portal.origin.example.net
-    wellKnownCACertificates: System
+    sni: vm.origin.corp.example.net
+    caCertificateRefs:
+      - group: ""
+        kind: ConfigMap
+        name: staff-origin-ca
 ```
 
 ## Guardrails and enablement

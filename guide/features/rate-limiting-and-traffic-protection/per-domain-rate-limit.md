@@ -17,26 +17,7 @@ This capability is not implemented in this repository yet; it is a roadmap/targe
 
 ## Target configuration / design
 
-```yaml
-# Platform-admin target configuration (not enabled for Tenant self-service by
-# current Kyverno policy). Local rate limit example using Envoy Gateway.
-apiVersion: gateway.envoyproxy.io/v1alpha1
-kind: BackendTrafficPolicy
-metadata:
-  name: portal-rate-limit
-  namespace: retail-prod
-spec:
-  targetRefs:
-    - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: shared-main
-  rateLimit:
-    local:
-      rules:
-        - limit:
-            requests: 100
-            unit: Second
-```
+**No applyable manifest exists in this repository for Per-domain rate limit.** The target implementation is **RateLimit**. Envoy Gateway local rate-limit selectors support paths, methods, headers, query params and source CIDRs, not a hostname/domain selector. Use per-route or per-header limits, or a custom ext_proc/global service; Redis is not deployed.
 
 ## Guardrails and enablement
 

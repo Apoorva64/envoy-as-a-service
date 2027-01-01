@@ -20,15 +20,9 @@ visibility. `/guide` hosts this documentation.
 ## Configuration example
 
 ```bash
-# Portal API read
-curl -sS -H "Authorization: Bearer $TOKEN" \
-  "$EDGE/api/v1/namespaces/retail-prod/overview" | jq 'keys'
-
-# Server-side dry-run admission validation
-kubectl apply --dry-run=server -f backend.yaml
-
-# In-product guide
-open "$EDGE/guide"
+EDGE="${EDGE:-http://localhost:3000}"
+curl -sS -o /dev/null -w 'Portal HTTP %{http_code}\n' "$EDGE"
+# Open $EDGE in a browser, sign in with OIDC or a bearer token, then load retail-prod.
 ```
 
 ## Guardrails and enablement

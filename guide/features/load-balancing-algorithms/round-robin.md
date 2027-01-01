@@ -18,11 +18,11 @@ This is available through the team-facing Portal/API and Kubernetes resources de
 ## Configuration example
 
 ```yaml
-# Available today: weighted Backends in an HTTPRoute
+# Default Envoy round-robin across the weighted Backend targets; no BackendTrafficPolicy required.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
-  name: shared-main
+  name: round-robin-route
   namespace: retail-prod
 spec:
   parentRefs:
@@ -33,15 +33,19 @@ spec:
   hostnames:
     - portal.example.com
   rules:
-    - backendRefs:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
         - group: gateway.envoyproxy.io
           kind: Backend
           name: portal-origin
-          weight: 90
+          weight: 100
         - group: gateway.envoyproxy.io
           kind: Backend
           name: portal-origin-canary
-          weight: 10
+          weight: 100
 ```
 
 ## Guardrails and enablement

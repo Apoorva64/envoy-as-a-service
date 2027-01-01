@@ -30,14 +30,26 @@ Do not confuse the two authentication layers:
 ### Platform-admin configuration example
 
 The OIDC client Secret contains `client-id` and `client-secret` (the keys Envoy
-Gateway expects):
+Gateway expects).
+
+Before this works for a tenant route, a platform administrator must qualify the
+SecurityPolicy, allow the required policy/RBAC path (or apply it as platform
+configuration), add OIDC callbacks/logout URIs at the provider and ensure the
+route's hostname matches `redirectURL`. Events/status on the HTTPRoute and
+SecurityPolicy are the first place to look when configuration fails.
+
+## Target configuration / design
 
 ```yaml
+# Platform-admin target configuration (shared Gateway / platform namespace).
+# Current Kyverno policy denies this resource kind in Tenant Namespaces; a
+# platform administrator must qualify and apply it through reviewed GitOps.
+# Platform OIDC session auth (Portal Keycloak sign-in) is separate from this Gateway OIDC policy.
 apiVersion: v1
 kind: Secret
 metadata:
-  name: portal-oidc-client
-  namespace: retail-prod
+  name: shared-public-oidc-client
+  namespace: edge-public-system
 type: Opaque
 stringData:
   client-id: edge-portal
@@ -46,29 +58,27 @@ stringData:
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: SecurityPolicy
 metadata:
-  name: portal-oidc
-  namespace: retail-prod
+  name: shared-public-oidc
+  namespace: edge-public-system
 spec:
   targetRefs:
     - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: shared-main
+      kind: Gateway
+      name: shared-public
   oidc:
     provider:
       issuer: https://keycloak.example.com/realms/customers
     clientIDRef:
-      name: portal-oidc-client
+      group: ""
+      kind: Secret
+      name: shared-public-oidc-client
     clientSecret:
-      name: portal-oidc-client
+      group: ""
+      kind: Secret
+      name: shared-public-oidc-client
     redirectURL: https://portal.example.com/oauth2/callback
     logoutPath: /logout
 ```
-
-Before this works for a tenant route, a platform administrator must qualify the
-SecurityPolicy, allow the required policy/RBAC path (or apply it as platform
-configuration), add OIDC callbacks/logout URIs at the provider and ensure the
-route's hostname matches `redirectURL`. Events/status on the HTTPRoute and
-SecurityPolicy are the first place to look when configuration fails.
 
 ## Guardrails and enablement
 

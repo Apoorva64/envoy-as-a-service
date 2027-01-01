@@ -5,7 +5,7 @@
 **Platform implementation:** Backend endpoints  
 **Status:** **Limited / constrained**
 
-This capability works today but is constrained by the current platform policy, UI or Orphan/scope rules; review the limitations below before relying on it.
+This capability is partial or constrained in this repository: some parts work through platform-admin primitives, built-in defaults or repository workflows, while full self-service or automation is not provided. Review the limitations below before relying on it.
 
 ## How this maps to this platform
 
@@ -18,18 +18,19 @@ This is available with the constraints described above; review admission policy 
 ## Configuration example
 
 ```yaml
+# One port per Backend; use multiple Backend resources and weighted refs for multiple ports.
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: Backend
 metadata:
-  name: portal-origin
+  name: checkout-origin-alt
   namespace: retail-prod
 spec:
   endpoints:
     - fqdn:
-        hostname: portal.origin.example.net
-        port: 443
+        hostname: checkout.origin.example.net
+        port: 8443
   tls:
-    sni: portal.origin.example.net
+    sni: checkout.origin.example.net
     wellKnownCACertificates: System
 ```
 

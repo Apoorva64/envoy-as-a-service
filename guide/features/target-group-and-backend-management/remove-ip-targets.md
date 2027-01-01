@@ -5,7 +5,7 @@
 **Platform implementation:** Backend update  
 **Status:** **Limited / constrained**
 
-This capability works today but is constrained by the current platform policy, UI or Orphan/scope rules; review the limitations below before relying on it.
+This capability is partial or constrained in this repository: some parts work through platform-admin primitives, built-in defaults or repository workflows, while full self-service or automation is not provided. Review the limitations below before relying on it.
 
 ## How this maps to this platform
 
@@ -15,22 +15,13 @@ The catalogue maps **Remove IP targets** to **Backend update** (AWS/ALB equivale
 
 This is available with the constraints described above; review admission policy and Portal behavior before relying on it.
 
-## Configuration example
+## Target configuration / design
 
-```yaml
-apiVersion: gateway.envoyproxy.io/v1alpha1
-kind: Backend
-metadata:
-  name: portal-origin
-  namespace: retail-prod
-spec:
-  endpoints:
-    - fqdn:
-        hostname: portal.origin.example.net
-        port: 443
-  tls:
-    sni: portal.origin.example.net
-    wellKnownCACertificates: System
+```bash
+# Tenant Backends are immutable and cannot use raw IP endpoints; remove stale IP targets as a platform review change.
+# Platform-admin workflow: update all routes to a replacement Backend first,
+# then delete the obsolete IP Backend in the platform namespace.
+kubectl delete backend legacy-ip-origin -n edge-public-system --ignore-not-found
 ```
 
 ## Guardrails and enablement

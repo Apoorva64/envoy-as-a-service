@@ -5,7 +5,7 @@
 **Platform implementation:** Envoy metrics  
 **Status:** **Limited / constrained**
 
-This capability works today but is constrained by the current platform policy, UI or Orphan/scope rules; review the limitations below before relying on it.
+This capability is partial or constrained in this repository: some parts work through platform-admin primitives, built-in defaults or repository workflows, while full self-service or automation is not provided. Review the limitations below before relying on it.
 
 ## How this maps to this platform
 
@@ -18,15 +18,11 @@ This is available with the constraints described above; review admission policy 
 ## Configuration example
 
 ```bash
-# Current repository observability overlay (requires Prometheus Operator CRDs)
-kubectl apply -k observability/paris
-
-# Check controller metrics endpoint if scraped
-curl -s http://<controller-pod>:8080/metrics | head
+# Envoy health/outlier metrics are not scraped in the sandbox; inspect Backend
+# status and Kubernetes Events in the Portal Events tab.
+kubectl get backend -n retail-prod -o custom-columns='NAME:.metadata.name,ACCEPTED:.status.conditions[?(@.type=="Accepted")].status'
+kubectl get events -n retail-prod --sort-by=.lastTimestamp
 ```
-
-`observability/paris/README.md` describes wiring Envoy Gateway metrics, logs and
-traces and redacting credentials/cookies in the telemetry pipeline.
 
 ## Guardrails and enablement
 

@@ -18,31 +18,11 @@ Secret must be in the same Namespace and key names must match the certificate
 
 ## Configuration example
 
-```yaml
-apiVersion: cert-manager.io/v1
-kind: Issuer
-metadata:
-  name: portal-issuer
-  namespace: retail-prod
-spec:
-  selfSigned: {}
----
-apiVersion: cert-manager.io/v1
-kind: Certificate
-metadata:
-  name: portal-tls
-  namespace: retail-prod
-spec:
-  secretName: retail-prod-portal-tls
-  dnsNames:
-    - portal.example.com
-  issuerRef:
-    group: cert-manager.io
-    kind: Issuer
-    name: portal-issuer
+```bash
+# Create or replace a local TLS Secret directly (Secrets are not exposed by the Portal API).
+kubectl create secret tls retail-prod-portal-tls \
+  --cert=portal.crt --key=portal.key -n retail-prod
 ```
-
-Check `kubectl get certificate -n retail-prod portal-tls` or the Portal Certificates status.
 
 ## Guardrails and enablement
 

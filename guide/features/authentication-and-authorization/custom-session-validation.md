@@ -18,24 +18,31 @@ Envoy Gateway/Kubernetes supports this capability, but current Tenant policy doe
 ## Target configuration / design
 
 ```yaml
-# Platform-admin managed SecurityPolicy (not a tenant-owned resource today).
+# Platform-admin target configuration (shared Gateway / platform namespace).
+# Current Kyverno policy denies this resource kind in Tenant Namespaces; a
+# platform administrator must qualify and apply it through reviewed GitOps.
+# The external service validates the application session cookie and returns allow/deny.
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: SecurityPolicy
 metadata:
-  name: api-jwt
-  namespace: retail-prod
+  name: shared-public-session-authz
+  namespace: edge-public-system
 spec:
   targetRefs:
     - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: shared-main
-  jwt:
-    providers:
-      - name: keycloak
-        issuer: https://keycloak.example.com/realms/customers
-        audiences: [edge-api]
-        remoteJWKS:
-          uri: https://keycloak.example.com/realms/customers/protocol/openid-connect/certs
+      kind: Gateway
+      name: shared-public
+  extAuth:
+    http:
+      backendRef:
+        group: ""
+        kind: Service
+        name: session-validator
+        port: 8080
+      path: /validate-session
+    headersToExtAuth:
+      - cookie
+    failOpen: false
 ```
 
 ## Guardrails and enablement

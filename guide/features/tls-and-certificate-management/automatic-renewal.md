@@ -18,14 +18,7 @@ This is available through the team-facing Portal/API and Kubernetes resources de
 ## Configuration example
 
 ```yaml
-apiVersion: cert-manager.io/v1
-kind: Issuer
-metadata:
-  name: portal-issuer
-  namespace: retail-prod
-spec:
-  selfSigned: {}
----
+# cert-manager renews before expiry and updates the same Secret.
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
@@ -35,13 +28,17 @@ spec:
   secretName: retail-prod-portal-tls
   dnsNames:
     - portal.example.com
+  duration: 2160h
+  renewBefore: 360h
   issuerRef:
     group: cert-manager.io
     kind: Issuer
     name: portal-issuer
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
 ```
-
-Check `kubectl get certificate -n retail-prod portal-tls` or the Portal Certificates status.
 
 ## Guardrails and enablement
 

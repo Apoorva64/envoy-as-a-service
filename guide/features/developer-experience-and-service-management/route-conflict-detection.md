@@ -20,15 +20,9 @@ conflicts.
 ## Configuration example
 
 ```bash
-# Portal API read
-curl -sS -H "Authorization: Bearer $TOKEN" \
-  "$EDGE/api/v1/namespaces/retail-prod/overview" | jq 'keys'
-
-# Server-side dry-run admission validation
-kubectl apply --dry-run=server -f backend.yaml
-
-# In-product guide
-open "$EDGE/guide"
+kubectl apply --dry-run=server -f examples/team/retail-prod/shared/route.yaml
+kubectl get httproute -n retail-prod -o custom-columns='NAME:.metadata.name,HOSTS:.spec.hostnames[*],PARENTS:.spec.parentRefs[*].name'
+kubectl get events -n retail-prod --field-selector type=Warning --sort-by=.lastTimestamp
 ```
 
 ## Guardrails and enablement

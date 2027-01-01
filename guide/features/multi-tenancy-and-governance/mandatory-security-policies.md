@@ -17,20 +17,10 @@ This is available through the team-facing Portal/API and Kubernetes resources de
 
 ## Configuration example
 
-```yaml
-# Tenant owner creates a Namespace through Capsule with only the Tenant label
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: retail-prod
-  labels:
-    capsule.clastix.io/tenant: retail
-```
-
-Wait for initialization:
 ```bash
-kubectl wait --for=jsonpath='{.metadata.annotations.edge\.example\.com/metadata-ready}'=true \
-  namespace/retail-prod --timeout=2m
+# Admission is enforced by Kyverno ValidatingPolicies; team workloads/RBAC/unsafe resources are denied.
+kubectl get validatingpolicy edge-backend-origin edge-httproute-rules edge-httproute-parent -o custom-columns=NAME:.metadata.name,ACTION:.spec.validationActions
+kubectl auth can-i create pods -n retail-prod   # expected: no
 ```
 
 ## Guardrails and enablement

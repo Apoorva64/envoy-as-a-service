@@ -18,6 +18,7 @@ This is available through the team-facing Portal/API and Kubernetes resources de
 ## Configuration example
 
 ```yaml
+# Envoy Gateway creates the proxy Deployment/Service in retail-prod (GatewayNamespace mode).
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
@@ -41,8 +42,6 @@ spec:
         kinds:
           - kind: HTTPRoute
 ```
-
-Verify with `kubectl get gateway -n retail-prod web -o yaml` or the Portal Gateways tab; status conditions show `Accepted`/`Programmed` and addresses.
 
 ## Guardrails and enablement
 

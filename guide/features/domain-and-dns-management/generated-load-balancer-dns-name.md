@@ -17,24 +17,14 @@ This capability is not implemented in this repository yet; it is a roadmap/targe
 
 ## Target configuration / design
 
+**No platform-generated DNS name exists.** Envoy Gateway publishes Gateway `status.addresses` (IP addresses in the sandbox), not hostnames. Teams create their own DNS record pointing at the address. Use a dedicated Gateway to read its address directly:
+
 ```bash
-# Read the Gateway address reported by Envoy Gateway
-kubectl get gateway -n edge-public-system shared-public \
-  -o jsonpath='{.status.addresses}'
-
-# Verify your DNS record points at that address
-curl -vk --resolve portal.example.com:443:<gateway-address> https://portal.example.com/
+ADDR=$(kubectl get gateway web -n retail-prod -o jsonpath='{.status.addresses[0].value}')
+echo "$ADDR"
 ```
 
-Listener hostname:
-```yaml
-spec:
-  listeners:
-    - name: retail-prod-portal
-      hostname: portal.example.com
-      port: 443
-      protocol: HTTPS
-```
+For shared Gateways, ask a platform administrator or use Admin console -> Gateways & egress -> Shared Gateways.
 
 ## Guardrails and enablement
 

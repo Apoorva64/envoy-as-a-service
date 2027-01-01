@@ -18,24 +18,32 @@ Envoy Gateway/Kubernetes supports this capability, but current Tenant policy doe
 ## Target configuration / design
 
 ```yaml
-# Platform-admin target configuration: EnvoyExtensionPolicy is platform-owned;
-# current Kyverno edge-disable-unreviewed-extensions denies it in Tenant Namespaces.
+# Platform-admin target configuration (shared Gateway / platform namespace).
+# Current Kyverno policy denies this resource kind in Tenant Namespaces; a
+# platform administrator must qualify and apply it through reviewed GitOps.
+# Requires an external HTTP authorization/enrichment Service.
 apiVersion: gateway.envoyproxy.io/v1alpha1
-kind: EnvoyExtensionPolicy
+kind: SecurityPolicy
 metadata:
-  name: portal-ext-proc
-  namespace: retail-prod
+  name: shared-public-http-enrichment
+  namespace: edge-public-system
 spec:
   targetRefs:
     - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: shared-main
-  extProc:
-    - backendRefs:
-        - group: ""
-          kind: Service
-          name: portal-ext-proc
-          port: 9000
+      kind: Gateway
+      name: shared-public
+  extAuth:
+    http:
+      backendRef:
+        group: ""
+        kind: Service
+        name: enrichment-http
+        port: 8080
+      path: /enrich
+      headersToBackend:
+        - x-customer-segment
+    timeout: 3s
+    failOpen: false
 ```
 
 ## Guardrails and enablement

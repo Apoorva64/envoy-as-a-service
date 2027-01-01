@@ -5,7 +5,7 @@
 **Platform implementation:** Kubernetes metrics  
 **Status:** **Limited / constrained**
 
-This capability works today but is constrained by the current platform policy, UI or Orphan/scope rules; review the limitations below before relying on it.
+This capability is partial or constrained in this repository: some parts work through platform-admin primitives, built-in defaults or repository workflows, while full self-service or automation is not provided. Review the limitations below before relying on it.
 
 ## How this maps to this platform
 
@@ -17,16 +17,12 @@ This is available with the constraints described above; review admission policy 
 
 ## Configuration example
 
-Target metering inputs (not yet assembled into a billing API):
-- Envoy Gateway metrics: requests, connections, bytes, errors and latency;
-- Kubernetes metrics: CPU, memory, replica capacity;
-- Gateway uptime and reserved replica configuration;
-- optional OpenCost for cost allocation;
-- Prometheus alerting for usage budgets.
-
-Today teams and operators can inspect resource usage and Kubernetes Events in the
-Portal; Envoy metrics become available once the platform configures its telemetry
-pipeline.
+```bash
+# Cluster resource usage is not queried by the Portal. Tenant members can inspect
+# their quota; platform operators can inspect proxy pods with kubectl top if metrics-server is installed.
+kubectl get resourcequota edge-objects -n retail-prod -o yaml
+kubectl get pods -n retail-prod -l gateway.envoyproxy.io/owning-gateway-name   # platform-admin/operator
+```
 
 ## Guardrails and enablement
 

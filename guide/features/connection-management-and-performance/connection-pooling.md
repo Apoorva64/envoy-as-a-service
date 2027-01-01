@@ -15,29 +15,13 @@ The catalogue maps **Connection pooling** to **Envoy** (AWS/ALB equivalent: **AL
 
 This is available through the team-facing Portal/API and Kubernetes resources described in the linked guides.
 
-## Configuration example
+## Target configuration / design
 
-```yaml
-# Available today: per-request timeout on HTTPRoute (1-60 seconds)
-apiVersion: gateway.networking.k8s.io/v1
-kind: HTTPRoute
-metadata:
-  name: shared-main
-  namespace: retail-prod
-spec:
-  parentRefs:
-    - group: gateway.networking.k8s.io
-      kind: ListenerSet
-      name: portal
-      sectionName: retail-prod-portal
-  hostnames: [portal.example.com]
-  rules:
-    - timeouts:
-        request: 15s
-      backendRefs:
-        - group: gateway.envoyproxy.io
-          kind: Backend
-          name: portal-origin
+```bash
+# Read-only inspection is for platform operators; Tenant users rely on default pooling.
+# No Tenant manifest is required: Envoy pools upstream connections by default.
+# Platform-admin inspection of the shared proxy pods:
+kubectl get pods -n edge-public-system -l gateway.envoyproxy.io/owning-gateway-name=shared-public
 ```
 
 ## Guardrails and enablement

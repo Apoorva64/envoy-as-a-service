@@ -18,10 +18,13 @@ Envoy Gateway/Kubernetes supports this capability, but current Tenant policy doe
 ## Target configuration / design
 
 ```yaml
+# Platform-admin target configuration. Current Kyverno policy
+# edge-httproute-rules denies this route filter/match in Tenant Namespaces;
+# qualify it before enabling for tenants.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
-  name: shared-main
+  name: method-route
   namespace: retail-prod
 spec:
   parentRefs:
@@ -35,16 +38,13 @@ spec:
     - matches:
         - path:
             type: PathPrefix
-            value: /
+            value: /admin
+          method: GET
       backendRefs:
         - group: gateway.envoyproxy.io
           kind: Backend
           name: portal-origin
-          weight: 90
-        - group: gateway.envoyproxy.io
-          kind: Backend
-          name: portal-origin-canary
-          weight: 10
+          weight: 100
 ```
 
 ## Guardrails and enablement

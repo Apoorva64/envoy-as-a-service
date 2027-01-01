@@ -17,34 +17,7 @@ Envoy Gateway/Kubernetes supports this capability, but current Tenant policy doe
 
 ## Target configuration / design
 
-```yaml
-# Platform-admin target configuration (not enabled for Tenant self-service by
-# current Kyverno policy). Requires platform review/qualification.
-apiVersion: gateway.envoyproxy.io/v1alpha1
-kind: BackendTrafficPolicy
-metadata:
-  name: checkout-health
-  namespace: retail-prod
-spec:
-  targetRefs:
-    - group: gateway.envoyproxy.io
-      kind: Backend
-      name: checkout-origin
-  healthCheck:
-    active:
-      type: HTTP
-      http:
-        path: /healthz
-        expectedStatuses: [200]
-      timeout: 2s
-      interval: 5s
-      unhealthyThreshold: 3
-      healthyThreshold: 2
-  retry:
-    numRetries: 2
-    retryOn:
-      triggers: [5xx, connect-failure]
-```
+**No applyable manifest exists in this repository for Custom health check headers.** The target implementation is **BackendTrafficPolicy**. Envoy Gateway v1.10.1 HTTPActiveHealthChecker supports path, hostname, method, protocol, statuses and payloads, but not custom HTTP headers. A platform EnvoyPatchPolicy or extension is required; Tenant policy also denies BackendTrafficPolicy.
 
 ## Guardrails and enablement
 

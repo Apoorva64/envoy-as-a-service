@@ -5,7 +5,7 @@
 **Platform implementation:** Grafana  
 **Status:** **Limited / constrained**
 
-This capability works today but is constrained by the current platform policy, UI or Orphan/scope rules; review the limitations below before relying on it.
+This capability is partial or constrained in this repository: some parts work through platform-admin primitives, built-in defaults or repository workflows, while full self-service or automation is not provided. Review the limitations below before relying on it.
 
 ## How this maps to this platform
 
@@ -15,18 +15,15 @@ The catalogue maps **Custom dashboards** to **Grafana** (AWS/ALB equivalent: **A
 
 This is available with the constraints described above; review admission policy and Portal behavior before relying on it.
 
-## Configuration example
+## Target configuration / design
+
+**No applyable manifest exists in this repository for Custom dashboards.** The target implementation is **Grafana**. No Grafana instance is deployed for this platform in the sandbox; platform operators can apply the optional Prometheus rules in observability/paris once Prometheus Operator CRDs exist.
 
 ```bash
-# Current repository observability overlay (requires Prometheus Operator CRDs)
+# Optional overlay; requires Prometheus Operator CRDs (not installed in the sandbox).
+kubectl get crd prometheusrules.monitoring.coreos.com
 kubectl apply -k observability/paris
-
-# Check controller metrics endpoint if scraped
-curl -s http://<controller-pod>:8080/metrics | head
 ```
-
-`observability/paris/README.md` describes wiring Envoy Gateway metrics, logs and
-traces and redacting credentials/cookies in the telemetry pipeline.
 
 ## Guardrails and enablement
 

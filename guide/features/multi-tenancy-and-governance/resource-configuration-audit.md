@@ -17,20 +17,10 @@ Envoy Gateway/Kubernetes supports this capability, but current Tenant policy doe
 
 ## Target configuration / design
 
-```yaml
-# Tenant owner creates a Namespace through Capsule with only the Tenant label
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: retail-prod
-  labels:
-    capsule.clastix.io/tenant: retail
-```
-
-Wait for initialization:
 ```bash
-kubectl wait --for=jsonpath='{.metadata.annotations.edge\.example\.com/metadata-ready}'=true \
-  namespace/retail-prod --timeout=2m
+# Kubernetes audit logs are a cluster/control-plane integration; inspect current state via Events and resources.
+kubectl get events -n retail-prod --sort-by=.lastTimestamp
+kubectl get listenerset,httproute,backend,certificate,issuer -n retail-prod
 ```
 
 ## Guardrails and enablement

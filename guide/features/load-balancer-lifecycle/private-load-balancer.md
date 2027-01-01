@@ -18,16 +18,17 @@ This is available through the team-facing Portal/API and Kubernetes resources de
 ## Configuration example
 
 ```yaml
+# Dedicated private Gateway requires Tenant edge.example.com/dedicated-private=true.
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
-  name: web
+  name: internal-web
   namespace: retail-prod
 spec:
-  gatewayClassName: edge-public
+  gatewayClassName: edge-private
   listeners:
     - name: web
-      hostname: dedicated.example.com
+      hostname: internal.example.com
       port: 443
       protocol: HTTPS
       tls:
@@ -41,8 +42,6 @@ spec:
         kinds:
           - kind: HTTPRoute
 ```
-
-Verify with `kubectl get gateway -n retail-prod web -o yaml` or the Portal Gateways tab; status conditions show `Accepted`/`Programmed` and addresses.
 
 ## Guardrails and enablement
 

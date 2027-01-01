@@ -18,24 +18,35 @@ Envoy Gateway/Kubernetes supports this capability, but current Tenant policy doe
 ## Target configuration / design
 
 ```yaml
-# Platform-admin target configuration: EnvoyExtensionPolicy is platform-owned;
-# current Kyverno edge-disable-unreviewed-extensions denies it in Tenant Namespaces.
-apiVersion: gateway.envoyproxy.io/v1alpha1
-kind: EnvoyExtensionPolicy
+# Platform-admin target configuration. Current Kyverno policy
+# edge-httproute-rules denies this route filter/match in Tenant Namespaces;
+# qualify it before enabling for tenants.
+# Attach this HTTPRouteFilter via filters[].type: ExtensionRef on the target HTTPRoute.
+# Store the full header value in the Secret key "credential":
+#   Basic <base64(username:password)>
+apiVersion: v1
+kind: Secret
 metadata:
-  name: portal-ext-proc
+  name: upstream-basic-auth
+  namespace: retail-prod
+type: Opaque
+stringData:
+  credential: "Basic cmVwbGFjZTpyZXBsYWNl"
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: HTTPRouteFilter
+metadata:
+  name: inject-basic-auth
   namespace: retail-prod
 spec:
-  targetRefs:
-    - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: shared-main
-  extProc:
-    - backendRefs:
-        - group: ""
-          kind: Service
-          name: portal-ext-proc
-          port: 9000
+  credentialInjection:
+    header: Authorization
+    overwrite: true
+    credential:
+      valueRef:
+        group: ""
+        kind: Secret
+        name: upstream-basic-auth
 ```
 
 ## Guardrails and enablement

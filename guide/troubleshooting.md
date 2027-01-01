@@ -8,13 +8,14 @@ highlighted; use **Warnings** to isolate them.
 Command-line equivalents:
 
 ```bash
-kubectl get events -n <namespace> --sort-by=.lastTimestamp
-kubectl describe listenerset <name> -n <namespace>
-kubectl describe gateway <name> -n <namespace>
-kubectl describe httproute <name> -n <namespace>
-kubectl describe certificate <name> -n <namespace>
-kubectl describe backend <name> -n <namespace>
-kubectl get namespace <namespace> -o jsonpath='{.metadata.annotations.edge\.example\.com/metadata-error}'
+NS=retail-prod
+kubectl get events -n "$NS" --sort-by=.lastTimestamp
+kubectl describe listenerset portal -n "$NS"
+kubectl describe gateway web -n "$NS"
+kubectl describe httproute shared-main -n "$NS"
+kubectl describe certificate portal-tls -n "$NS"
+kubectl describe backend portal-origin -n "$NS"
+kubectl get namespace "$NS" -o jsonpath='{.metadata.annotations.edge\.example\.com/metadata-error}{"\n"}'
 ```
 
 ## Common Event and status patterns

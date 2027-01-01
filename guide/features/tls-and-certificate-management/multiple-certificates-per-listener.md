@@ -5,7 +5,7 @@
 **Platform implementation:** CertificateRefs  
 **Status:** **Limited / constrained**
 
-This capability works today but is constrained by the current platform policy, UI or Orphan/scope rules; review the limitations below before relying on it.
+This capability is partial or constrained in this repository: some parts work through platform-admin primitives, built-in defaults or repository workflows, while full self-service or automation is not provided. Review the limitations below before relying on it.
 
 ## How this maps to this platform
 
@@ -15,33 +15,41 @@ The catalogue maps **Multiple certificates per listener** to **CertificateRefs**
 
 This is available with the constraints described above; review admission policy and Portal behavior before relying on it.
 
-## Configuration example
+## Target configuration / design
 
 ```yaml
-apiVersion: cert-manager.io/v1
-kind: Issuer
+# Platform-admin target only; current Tenant policy requires exactly one certificateRef.
+# Platform-admin target. Current Kyverno policy requires exactly one local
+# certificateRef per team listener; multiple refs/SNI certificates need qualification.
+apiVersion: gateway.networking.k8s.io/v1
+kind: ListenerSet
 metadata:
-  name: portal-issuer
+  name: multi-cert
   namespace: retail-prod
 spec:
-  selfSigned: {}
----
-apiVersion: cert-manager.io/v1
-kind: Certificate
-metadata:
-  name: portal-tls
-  namespace: retail-prod
-spec:
-  secretName: retail-prod-portal-tls
-  dnsNames:
-    - portal.example.com
-  issuerRef:
-    group: cert-manager.io
-    kind: Issuer
-    name: portal-issuer
+  parentRef:
+    group: gateway.networking.k8s.io
+    kind: Gateway
+    name: shared-public
+    namespace: edge-public-system
+  listeners:
+    - name: retail-prod-multi-cert
+      hostname: portal.example.com
+      port: 443
+      protocol: HTTPS
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: retail-prod-portal-tls
+          - kind: Secret
+            name: retail-prod-portal-tls-alt
+      allowedRoutes:
+        namespaces:
+          from: Same
+        kinds:
+          - kind: HTTPRoute
 ```
-
-Check `kubectl get certificate -n retail-prod portal-tls` or the Portal Certificates status.
 
 ## Guardrails and enablement
 

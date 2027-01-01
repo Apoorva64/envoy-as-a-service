@@ -64,9 +64,8 @@ function CategorySidebar({
   currentCategory?: string;
 }) {
   return (
-    <aside className="lg:sticky lg:top-24 lg:h-fit">
-      <div className="rounded-xl border bg-card p-3 shadow-sm">
-        <Link
+    <div className="rounded-xl border bg-card p-3 shadow-sm">
+      <Link
           href="/guide/features"
           className={cn(
             "flex items-start gap-2 rounded-lg px-2 py-2 text-xs font-medium transition-colors",
@@ -104,7 +103,6 @@ function CategorySidebar({
           })}
         </nav>
       </div>
-    </aside>
   );
 }
 
@@ -132,8 +130,10 @@ export function FeatureIndexShell() {
   return (
     <div className="flex min-h-screen flex-col">
       <DocsHeader />
-      <main className="mx-auto grid w-full max-w-[1440px] flex-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:px-8">
-        <CategorySidebar categories={catalogue.categories} />
+      <main className="mx-auto grid w-full max-w-[1440px] flex-1 items-start gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:px-8">
+        <aside className="lg:sticky lg:top-20 lg:z-30 lg:max-h-[calc(100vh-10rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:pr-1 [scrollbar-width:thin]">
+          <CategorySidebar categories={catalogue.categories} />
+        </aside>
         <article className="min-w-0 space-y-6">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
@@ -234,8 +234,8 @@ export function FeaturePageShell({ categoryId, featureId }: { categoryId: string
   return (
     <div className="flex min-h-screen flex-col">
       <DocsHeader />
-      <main className="mx-auto grid w-full max-w-[1440px] flex-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:px-8">
-        <div className="space-y-4 lg:sticky lg:top-24 lg:h-fit">
+      <main className="mx-auto grid w-full max-w-[1440px] flex-1 items-start gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:px-8">
+        <aside className="space-y-4 lg:sticky lg:top-20 lg:z-30 lg:max-h-[calc(100vh-10rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:pr-1 [scrollbar-width:thin]">
           <CategorySidebar categories={catalogue.categories} currentCategory={category.id} />
           <div className="rounded-xl border bg-card p-3 shadow-sm">
             <div className="px-1 pb-1.5 text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">
@@ -260,7 +260,7 @@ export function FeaturePageShell({ categoryId, featureId }: { categoryId: string
               })}
             </div>
           </div>
-        </div>
+        </aside>
 
         <article className="min-w-0">
           <nav aria-label="Breadcrumb" className="mb-3 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">

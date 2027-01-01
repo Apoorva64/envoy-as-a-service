@@ -5,7 +5,7 @@
 **Platform implementation:** Backend endpoints  
 **Status:** **Limited / constrained**
 
-This capability works today but is constrained by the current platform policy, UI or Orphan/scope rules; review the limitations below before relying on it.
+This capability is partial or constrained in this repository: some parts work through platform-admin primitives, built-in defaults or repository workflows, while full self-service or automation is not provided. Review the limitations below before relying on it.
 
 ## How this maps to this platform
 
@@ -15,21 +15,24 @@ The catalogue maps **Register IP targets** to **Backend endpoints** (AWS/ALB equ
 
 This is available with the constraints described above; review admission policy and Portal behavior before relying on it.
 
-## Configuration example
+## Target configuration / design
 
 ```yaml
+# Platform-admin target; raw IP targets are not permitted in Tenant Namespaces.
+# Platform-admin target only: Tenant Kyverno policy 15 allows exactly one FQDN
+# endpoint and rejects raw IP endpoints in Tenant Namespaces.
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: Backend
 metadata:
-  name: portal-origin
-  namespace: retail-prod
+  name: legacy-ip-origin
+  namespace: edge-public-system
 spec:
   endpoints:
-    - fqdn:
-        hostname: portal.origin.example.net
+    - ip:
+        address: 203.0.113.10
         port: 443
   tls:
-    sni: portal.origin.example.net
+    sni: legacy.origin.example.net
     wellKnownCACertificates: System
 ```
 

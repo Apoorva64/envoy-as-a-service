@@ -17,33 +17,11 @@ This is available through the team-facing Portal/API and Kubernetes resources de
 
 ## Configuration example
 
-```yaml
-# Platform-admin target configuration (not enabled for Tenant self-service by
-# current Kyverno policy). Requires platform review/qualification.
-apiVersion: gateway.envoyproxy.io/v1alpha1
-kind: BackendTrafficPolicy
-metadata:
-  name: checkout-health
-  namespace: retail-prod
-spec:
-  targetRefs:
-    - group: gateway.envoyproxy.io
-      kind: Backend
-      name: checkout-origin
-  healthCheck:
-    active:
-      type: HTTP
-      http:
-        path: /healthz
-        expectedStatuses: [200]
-      timeout: 2s
-      interval: 5s
-      unhealthyThreshold: 3
-      healthyThreshold: 2
-  retry:
-    numRetries: 2
-    retryOn:
-      triggers: [5xx, connect-failure]
+```bash
+# Deleting a dedicated Gateway triggers Envoy Gateway's proxy shutdown/drain.
+# Remove routes/DNS first, then delete the Gateway and confirm removal.
+kubectl delete gateway web -n retail-prod --wait=true
+kubectl get gateway -n retail-prod
 ```
 
 ## Guardrails and enablement

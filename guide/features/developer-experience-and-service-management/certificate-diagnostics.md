@@ -19,15 +19,9 @@ in the Portal; cert-manager emits Kubernetes Events (`Issuing`, `Failed`,
 ## Configuration example
 
 ```bash
-# Portal API read
-curl -sS -H "Authorization: Bearer $TOKEN" \
-  "$EDGE/api/v1/namespaces/retail-prod/overview" | jq 'keys'
-
-# Server-side dry-run admission validation
-kubectl apply --dry-run=server -f backend.yaml
-
-# In-product guide
-open "$EDGE/guide"
+kubectl describe certificate portal-tls -n retail-prod
+kubectl describe issuer portal-issuer -n retail-prod
+kubectl get events -n retail-prod --field-selector reason!=Scheduled --sort-by=.lastTimestamp
 ```
 
 ## Guardrails and enablement

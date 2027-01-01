@@ -18,24 +18,28 @@ Envoy Gateway/Kubernetes supports this capability, but current Tenant policy doe
 ## Target configuration / design
 
 ```yaml
-# Platform-admin target example: SecurityPolicy CORS/CSRF are supported by
-# Envoy Gateway but SecurityPolicy is currently denied in Tenant Namespaces.
+# Platform-admin target configuration (shared Gateway / platform namespace).
+# Current Kyverno policy denies this resource kind in Tenant Namespaces; a
+# platform administrator must qualify and apply it through reviewed GitOps.
 apiVersion: gateway.envoyproxy.io/v1alpha1
-kind: SecurityPolicy
+kind: ClientTrafficPolicy
 metadata:
-  name: portal-cors
-  namespace: retail-prod
+  name: shared-public-security-headers
+  namespace: edge-public-system
 spec:
   targetRefs:
     - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: shared-main
-  cors:
-    allowOrigins:
-      - type: Exact
-        value: https://portal.example.com
-    allowMethods: [GET, POST]
-    allowHeaders: [Authorization, Content-Type]
+      kind: Gateway
+      name: shared-public
+  headers:
+    lateResponseHeaders:
+      set:
+        - name: X-Content-Type-Options
+          value: nosniff
+        - name: X-Frame-Options
+          value: DENY
+        - name: Referrer-Policy
+          value: strict-origin-when-cross-origin
 ```
 
 ## Guardrails and enablement

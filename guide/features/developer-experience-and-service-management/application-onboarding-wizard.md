@@ -5,7 +5,7 @@
 **Platform implementation:** Platform portal  
 **Status:** **Limited / constrained**
 
-This capability works today but is constrained by the current platform policy, UI or Orphan/scope rules; review the limitations below before relying on it.
+This capability is partial or constrained in this repository: some parts work through platform-admin primitives, built-in defaults or repository workflows, while full self-service or automation is not provided. Review the limitations below before relying on it.
 
 ## How this maps to this platform
 
@@ -15,19 +15,9 @@ The catalogue maps **Application onboarding wizard** to **Platform portal** (AWS
 
 This is available with the constraints described above; review admission policy and Portal behavior before relying on it.
 
-## Configuration example
+## Target configuration / design
 
-```bash
-# Portal API read
-curl -sS -H "Authorization: Bearer $TOKEN" \
-  "$EDGE/api/v1/namespaces/retail-prod/overview" | jq 'keys'
-
-# Server-side dry-run admission validation
-kubectl apply --dry-run=server -f backend.yaml
-
-# In-product guide
-open "$EDGE/guide"
-```
+**No multi-stage wizard exists.** Use the Portal **New** dialogs and **Apply YAML** assistant in the Namespace workspace. The current onboarding sequence is documented in the [Tenant editor flows](/guide/tenant-editor): create TLS Issuer/Certificate, Backend, ListenerSet/Gateway, then HTTPRoute.
 
 ## Guardrails and enablement
 

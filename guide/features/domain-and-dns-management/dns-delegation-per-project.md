@@ -18,22 +18,11 @@ This is available through the team-facing Portal/API and Kubernetes resources de
 ## Configuration example
 
 ```bash
-# Read the Gateway address reported by Envoy Gateway
-kubectl get gateway -n edge-public-system shared-public \
-  -o jsonpath='{.status.addresses}'
-
-# Verify your DNS record points at that address
-curl -vk --resolve portal.example.com:443:<gateway-address> https://portal.example.com/
-```
-
-Listener hostname:
-```yaml
-spec:
-  listeners:
-    - name: retail-prod-portal
-      hostname: portal.example.com
-      port: 443
-      protocol: HTTPS
+# Read-only for Tenant members; Tenant metadata is admin-managed.
+# Administrators configure Tenant zones; Tenant users read the derived values.
+kubectl get namespace retail-prod -o jsonpath='{.metadata.annotations.edge\.example\.com/zones}{"\n"}'
+kubectl get namespace retail-prod -o jsonpath='{.metadata.labels.edge\.example\.com/region}{"\n"}'
+# Ask a platform administrator to change edge.example.com/zones on the Tenant.
 ```
 
 ## Guardrails and enablement

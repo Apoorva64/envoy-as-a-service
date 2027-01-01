@@ -19,15 +19,15 @@ server-side apply `fieldManager=edge-portal`, `force=false`. See
 ## Configuration example
 
 ```bash
-# Portal API read
+# Set EDGE to your Portal URL if it is not http://localhost:3000 (for example http://localhost:3001).
+TOKEN="$(curl -sk -X POST https://localhost:8085/realms/edge/protocol/openid-connect/token \
+  -H 'Content-Type: application/x-www-form-urlencoded' \
+  -d grant_type=password -d client_id=edge-portal -d client_secret=sandbox-secret \
+  -d username=editor -d password=editor | jq -r .access_token)"
+export EDGE="${EDGE:-http://localhost:3000}"
+curl -sS -H "Authorization: Bearer $TOKEN" "$EDGE/api/v1/me" | jq .
 curl -sS -H "Authorization: Bearer $TOKEN" \
   "$EDGE/api/v1/namespaces/retail-prod/overview" | jq 'keys'
-
-# Server-side dry-run admission validation
-kubectl apply --dry-run=server -f backend.yaml
-
-# In-product guide
-open "$EDGE/guide"
 ```
 
 ## Guardrails and enablement

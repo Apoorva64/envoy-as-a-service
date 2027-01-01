@@ -15,22 +15,13 @@ The catalogue maps **User and team management** to **Keycloak** (AWS/ALB equival
 
 This is available through the team-facing Portal/API and Kubernetes resources described in the linked guides.
 
-## Configuration example
+## Target configuration / design
 
-```yaml
-# Tenant owner creates a Namespace through Capsule with only the Tenant label
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: retail-prod
-  labels:
-    capsule.clastix.io/tenant: retail
-```
-
-Wait for initialization:
 ```bash
-kubectl wait --for=jsonpath='{.metadata.annotations.edge\.example\.com/metadata-ready}'=true \
-  namespace/retail-prod --timeout=2m
+# Tenant users cannot read cluster-scoped Tenant objects.
+# Platform-admin read of Tenant owner roles; teams read their groups in the Portal.
+kubectl get tenant retail -o jsonpath='{range .spec.owners[*]}{.name}{" -> "}{.clusterRoles}{"\n"}{end}'
+# Update owners/additionalRoleBindings through /admin, the admin API or reviewed GitOps.
 ```
 
 ## Guardrails and enablement

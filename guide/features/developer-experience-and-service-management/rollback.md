@@ -5,7 +5,7 @@
 **Platform implementation:** GitOps  
 **Status:** **Limited / constrained**
 
-This capability works today but is constrained by the current platform policy, UI or Orphan/scope rules; review the limitations below before relying on it.
+This capability is partial or constrained in this repository: some parts work through platform-admin primitives, built-in defaults or repository workflows, while full self-service or automation is not provided. Review the limitations below before relying on it.
 
 ## How this maps to this platform
 
@@ -18,15 +18,11 @@ This is available with the constraints described above; review admission policy 
 ## Configuration example
 
 ```bash
-# Portal API read
-curl -sS -H "Authorization: Bearer $TOKEN" \
-  "$EDGE/api/v1/namespaces/retail-prod/overview" | jq 'keys'
-
-# Server-side dry-run admission validation
-kubectl apply --dry-run=server -f backend.yaml
-
-# In-product guide
-open "$EDGE/guide"
+# Example only; review `git diff` and restore the file afterwards.
+# Roll back by re-applying the previous approved manifest revision from Git.
+git checkout HEAD~1 -- examples/team/retail-prod/shared/backend.yaml
+kubectl apply --server-side --field-manager=portal-team -n retail-prod \
+  -f examples/team/retail-prod/shared/backend.yaml
 ```
 
 ## Guardrails and enablement

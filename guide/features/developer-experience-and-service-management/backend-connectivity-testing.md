@@ -18,15 +18,9 @@ This capability is not implemented in this repository yet; it is a roadmap/targe
 ## Target configuration / design
 
 ```bash
-# Portal API read
-curl -sS -H "Authorization: Bearer $TOKEN" \
-  "$EDGE/api/v1/namespaces/retail-prod/overview" | jq 'keys'
-
-# Server-side dry-run admission validation
-kubectl apply --dry-run=server -f backend.yaml
-
-# In-product guide
-open "$EDGE/guide"
+# No network-probe service is deployed. Verify Backend admission and Gateway responses from your client.
+kubectl get backend portal-origin -n retail-prod -o jsonpath='{.status.conditions}{"\n"}'
+# See examples/team/retail-prod/shared/route.yaml for the Gateway test URL.
 ```
 
 ## Guardrails and enablement

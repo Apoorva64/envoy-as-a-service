@@ -5,7 +5,7 @@
 **Platform implementation:** Route profile  
 **Status:** **Limited / constrained**
 
-This capability works today but is constrained by the current platform policy, UI or Orphan/scope rules; review the limitations below before relying on it.
+This capability is partial or constrained in this repository: some parts work through platform-admin primitives, built-in defaults or repository workflows, while full self-service or automation is not provided. Review the limitations below before relying on it.
 
 ## How this maps to this platform
 
@@ -15,29 +15,27 @@ The catalogue maps **SSE-specific configuration** to **Route profile** (AWS/ALB 
 
 This is available with the constraints described above; review admission policy and Portal behavior before relying on it.
 
-## Configuration example
+## Target configuration / design
 
 ```yaml
-# Available today: per-request timeout on HTTPRoute (1-60 seconds)
-apiVersion: gateway.networking.k8s.io/v1
-kind: HTTPRoute
+# Platform-admin target configuration (shared Gateway / platform namespace).
+# Current Kyverno policy denies this resource kind in Tenant Namespaces; a
+# platform administrator must qualify and apply it through reviewed GitOps.
+# Pair with an HTTPRoute without timeouts.request; long-lived SSE needs platform qualification.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: ClientTrafficPolicy
 metadata:
-  name: shared-main
-  namespace: retail-prod
+  name: shared-public-sse-timeout
+  namespace: edge-public-system
 spec:
-  parentRefs:
+  targetRefs:
     - group: gateway.networking.k8s.io
-      kind: ListenerSet
-      name: portal
-      sectionName: retail-prod-portal
-  hostnames: [portal.example.com]
-  rules:
-    - timeouts:
-        request: 15s
-      backendRefs:
-        - group: gateway.envoyproxy.io
-          kind: Backend
-          name: portal-origin
+      kind: Gateway
+      name: shared-public
+  timeout:
+    http:
+      streamIdleTimeout: 1h
+      idleTimeout: 1h
 ```
 
 ## Guardrails and enablement

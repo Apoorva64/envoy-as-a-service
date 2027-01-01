@@ -201,15 +201,26 @@ ListenerSet.
 The platform does not create or update DNS records.
 
 1. Find the Gateway address:
-   - **ListenerSets** view: the shared Gateway address is shown in the graph/tooltip
-     or via `kubectl get gateway -n edge-public-system shared-public -o jsonpath='{.status.addresses}'`;
-   - **Gateways** view for a dedicated Gateway; or
+   - **Shared Gateway:** the address is visible to platform administrators in the
+     Admin console (**Gateways & egress → Shared Gateways**) and via
+     `kubectl get gateway shared-public -n edge-public-system -o jsonpath='{.status.addresses}'`
+     or the same command for `shared-private` in `edge-private-system`. Tenant users
+     cannot read Gateways in platform Namespaces, so ask a platform administrator for
+     the shared address.
+   - **Dedicated Gateway:** the address is shown in your Portal **Gateways** tab; or
      `kubectl get gateway web -n retail-prod -o jsonpath='{.status.addresses}'`.
 2. Create an A/AAAA/CNAME/alias record for your hostname at your DNS provider,
    pointing at the reported address(es). You own TTLs, rotation and cleanup.
 3. Verify with:
    ```bash
-   curl -vk --resolve portal.example.com:443:<gateway-address> https://portal.example.com/
+   # For a dedicated Gateway, read its address directly as a Tenant member:
+   ADDR=$(kubectl get gateway web -n retail-prod -o jsonpath='{.status.addresses[0].value}')
+   curl -vk --resolve "dedicated.example.com:443:${ADDR}" https://dedicated.example.com/
+
+   # For the shared public Gateway, use the address provided by a platform administrator
+   # (or from Admin console -> Gateways & egress -> Shared Gateways):
+   SHARED_ADDR=172.30.0.200  # replace with your cluster's shared-public address
+   curl -vk --resolve "portal.example.com:443:${SHARED_ADDR}" https://portal.example.com/
    ```
 4. Do not point production DNS at a Gateway until its status shows the expected
    address and `Programmed`/`Accepted` conditions.

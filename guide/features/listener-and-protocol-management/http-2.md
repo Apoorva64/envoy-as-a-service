@@ -5,7 +5,7 @@
 **Platform implementation:** Envoy  
 **Status:** **Limited / constrained**
 
-This capability works today but is constrained by the current platform policy, UI or Orphan/scope rules; review the limitations below before relying on it.
+This capability is partial or constrained in this repository: some parts work through platform-admin primitives, built-in defaults or repository workflows, while full self-service or automation is not provided. Review the limitations below before relying on it.
 
 ## How this maps to this platform
 
@@ -15,33 +15,13 @@ The catalogue maps **HTTP/2** to **Envoy** (AWS/ALB equivalent: **ALB  HTTP/2**)
 
 This is available with the constraints described above; review admission policy and Portal behavior before relying on it.
 
-## Configuration example
+## Target configuration / design
 
-```yaml
-apiVersion: gateway.networking.k8s.io/v1
-kind: ListenerSet
-metadata:
-  name: portal
-  namespace: retail-prod
-spec:
-  parentRef:
-    name: shared-public
-    namespace: edge-public-system
-  listeners:
-    - name: retail-prod-portal
-      hostname: portal.example.com
-      port: 443
-      protocol: HTTPS
-      tls:
-        mode: Terminate
-        certificateRefs:
-          - kind: Secret
-            name: retail-prod-portal-tls
-      allowedRoutes:
-        namespaces:
-          from: Same
-        kinds:
-          - kind: HTTPRoute
+```bash
+# TLS listeners negotiate HTTP/2 via ALPN by default; verify with curl.
+# Platform-admin ClientTrafficPolicy.http2 tunes stream limits but is not exposed to tenants.
+curl -sk --http2 --resolve portal.example.com:443:172.30.0.200 \
+  -o /dev/null -w '%{http_version}\n' https://portal.example.com/
 ```
 
 ## Guardrails and enablement
