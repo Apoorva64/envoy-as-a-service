@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Boxes, Building2, KeyRound, Layers3, ShieldCheck } from "lucide-react";
+import { BookOpen, Boxes, Building2, KeyRound, Layers3, ShieldCheck } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -52,12 +52,13 @@ export function IdentityPill({
 }
 
 
-export type PortalSection = "namespace" | "tenant" | "admin";
+export type PortalSection = "namespace" | "tenant" | "admin" | "guide";
 
 const SECTION_LINKS: Array<{ key: PortalSection; href: string; label: string; icon: React.ComponentType<{ className?: string }> }> = [
   { key: "namespace", href: "/namespace", label: "Namespace", icon: Boxes },
   { key: "tenant", href: "/tenant", label: "Tenant", icon: Building2 },
   { key: "admin", href: "/admin", label: "Admin", icon: ShieldCheck },
+  { key: "guide", href: "/guide", label: "Guide", icon: BookOpen },
 ];
 
 export function PortalNav({ active, className }: { active: PortalSection; className?: string }) {

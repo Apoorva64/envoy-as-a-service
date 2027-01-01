@@ -34,6 +34,7 @@ internal/session/                     OIDC session, Portal API and Kubernetes pr
 portal/                               Next.js + Tailwind CSS + shadcn/ui Portal frontend
 config/rbac/                          Controller ClusterRole/ServiceAccount
 config/manager/                       Controller Deployment + PDB
+guide/                                Task-oriented user flows and tutorials (served at /guide in the Portal)
 foundation/paris/                     Namespaces, GatewayClasses, profiles,
                                       shared Gateways, base certificates/issuers,
                                       tenant-scoped ClusterRoles, Kyverno policies, Cilium egress
@@ -178,6 +179,7 @@ running k3s in Docker) and cleanup.
 
 ## Documentation
 
+- [`guide/`](guide/README.md) — task-oriented guides by user type (platform admin, Tenant owner/editor, dedicated Gateway editor, viewer, API automation), sandbox tutorial and troubleshooting, rendered in the Portal at `/guide`.
 - [`docs/user-guide.md`](docs/user-guide.md) — team/Tenant-owner guide: Namespace creation, TLS, DNS, shared vs dedicated listeners, Cilium egress, routing and troubleshooting.
 - [`docs/cloud-provider-parallels.md`](docs/cloud-provider-parallels.md) — mapping to AWS, Google Cloud and Azure load balancing, DNS, certificates, NAT/SNAT and multi-tenancy models.
 - [`docs/installation.md`](docs/installation.md)

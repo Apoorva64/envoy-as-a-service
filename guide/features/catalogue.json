@@ -1,0 +1,3259 @@
+{
+  "title": "ALB feature catalogue \u2014 platform documentation",
+  "description": "Per-feature documentation for the capabilities in alb-featires.md, mapped to Gateway API, Envoy Gateway, cert-manager, Kyverno, Capsule, Cilium and this platform's Portal/API.",
+  "statuses": [
+    {
+      "id": "available",
+      "label": "Available",
+      "description": "This capability is implemented in the repository and can be used through the Portal/API or Kubernetes resources as described below."
+    },
+    {
+      "id": "limited",
+      "label": "Limited / constrained",
+      "description": "This capability works today but is constrained by the current platform policy, UI or Orphan/scope rules; review the limitations below before relying on it."
+    },
+    {
+      "id": "admin",
+      "label": "Envoy Gateway / admin-managed",
+      "description": "Envoy Gateway or Kubernetes supports this capability, but it is not exposed to Tenant self-service in this repository. Current Kyverno admission and/or team RBAC restrict or require platform-admin ownership; a reviewed platform change is needed to enable it for tenants."
+    },
+    {
+      "id": "planned",
+      "label": "Not implemented (roadmap)",
+      "description": "This is a target capability from the ALB feature catalogue. It is not implemented in this repository yet and requires a platform controller, extension, infrastructure integration or roadmap work."
+    }
+  ],
+  "categories": [
+    {
+      "number": 1,
+      "id": "load-balancer-lifecycle",
+      "title": "Load balancer lifecycle",
+      "intro": "A load balancer is represented by a Gateway API `Gateway`. Shared Gateways (`shared-public`, `shared-private`) live in platform namespaces and use ListenerSets delegated to Tenant Namespaces; dedicated Gateways live in the Tenant Namespace and get their own Envoy proxy Deployment/Service through Envoy Gateway `GatewayNamespace` mode.",
+      "featureCount": 14,
+      "features": [
+        {
+          "id": "create-delete-load-balancer",
+          "title": "Create/delete load balancer",
+          "aws": "ALB  Load Balancer",
+          "implementation": "Gateway",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "load-balancer-lifecycle/create-delete-load-balancer.md"
+        },
+        {
+          "id": "public-load-balancer",
+          "title": "Public load balancer",
+          "aws": "ALB  Internet-facing",
+          "implementation": "Public GatewayClass",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "load-balancer-lifecycle/public-load-balancer.md"
+        },
+        {
+          "id": "private-load-balancer",
+          "title": "Private load balancer",
+          "aws": "ALB  Internal",
+          "implementation": "Private GatewayClass",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "load-balancer-lifecycle/private-load-balancer.md"
+        },
+        {
+          "id": "dedicated-load-balancer",
+          "title": "Dedicated load balancer",
+          "aws": "ALB  Individual ALB",
+          "implementation": "Dedicated Envoy deployment",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "load-balancer-lifecycle/dedicated-load-balancer.md"
+        },
+        {
+          "id": "shared-load-balancer",
+          "title": "Shared load balancer",
+          "aws": "ALB  Shared listeners",
+          "implementation": "Shared Gateway",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "load-balancer-lifecycle/shared-load-balancer.md"
+        },
+        {
+          "id": "multiple-availability-zones",
+          "title": "Multiple availability zones",
+          "aws": "ALB  Network mapping",
+          "implementation": "Topology spread",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "load-balancer-lifecycle/multiple-availability-zones.md"
+        },
+        {
+          "id": "automatic-scaling",
+          "title": "Automatic scaling",
+          "aws": "ALB  Managed scaling",
+          "implementation": "HPA / Karpenter",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "load-balancer-lifecycle/automatic-scaling.md"
+        },
+        {
+          "id": "capacity-reservation",
+          "title": "Capacity reservation",
+          "aws": "ALB  LCU reservation",
+          "implementation": "Reserved replicas and resources",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "load-balancer-lifecycle/capacity-reservation.md"
+        },
+        {
+          "id": "ipv4",
+          "title": "IPv4",
+          "aws": "ALB  IPv4",
+          "implementation": "IPv4 Service",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "load-balancer-lifecycle/ipv4.md"
+        },
+        {
+          "id": "ipv6-dual-stack",
+          "title": "IPv6 / dual-stack",
+          "aws": "ALB  Dual-stack",
+          "implementation": "Dual-stack Service",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "load-balancer-lifecycle/ipv6-dual-stack.md"
+        },
+        {
+          "id": "static-public-ip",
+          "title": "Static public IP",
+          "aws": "AWS  NLB / Global Accelerator",
+          "implementation": "NLB / static IPAM",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "load-balancer-lifecycle/static-public-ip.md"
+        },
+        {
+          "id": "deletion-protection",
+          "title": "Deletion protection",
+          "aws": "ALB  Deletion protection",
+          "implementation": "Admission policy",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "load-balancer-lifecycle/deletion-protection.md"
+        },
+        {
+          "id": "resource-tagging",
+          "title": "Resource tagging",
+          "aws": "ALB  AWS tags",
+          "implementation": "Kubernetes labels",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "load-balancer-lifecycle/resource-tagging.md"
+        },
+        {
+          "id": "deployment-status",
+          "title": "Deployment status",
+          "aws": "ALB  Provisioning status",
+          "implementation": "CRD status conditions",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "load-balancer-lifecycle/deployment-status.md"
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "id": "listener-and-protocol-management",
+      "title": "Listener and protocol management",
+      "intro": "Listeners are declared on Gateway API `Gateway` (dedicated or shared) or `ListenerSet` (`shared-public`/`shared-private`). Tenant policy currently enforces one exact-host HTTPS/443 listener per team ListenerSet/Gateway; protocol and listener tuning beyond Gateway API requires Envoy Gateway traffic policies, which are platform-admin managed.",
+      "featureCount": 15,
+      "features": [
+        {
+          "id": "http-listener",
+          "title": "HTTP listener",
+          "aws": "ALB  HTTP",
+          "implementation": "Gateway / ListenerSet",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "listener-and-protocol-management/http-listener.md"
+        },
+        {
+          "id": "https-listener",
+          "title": "HTTPS listener",
+          "aws": "ALB  HTTPS",
+          "implementation": "Gateway / ListenerSet",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "listener-and-protocol-management/https-listener.md"
+        },
+        {
+          "id": "multiple-listener-ports",
+          "title": "Multiple listener ports",
+          "aws": "ALB  Listeners",
+          "implementation": "ListenerSet",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "listener-and-protocol-management/multiple-listener-ports.md"
+        },
+        {
+          "id": "shared-https-port",
+          "title": "Shared HTTPS port",
+          "aws": "ALB  SNI",
+          "implementation": "Hostname-based listeners",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "listener-and-protocol-management/shared-https-port.md"
+        },
+        {
+          "id": "http-1-1",
+          "title": "HTTP/1.1",
+          "aws": "ALB  HTTP/1.1",
+          "implementation": "Envoy",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "listener-and-protocol-management/http-1-1.md"
+        },
+        {
+          "id": "http-2",
+          "title": "HTTP/2",
+          "aws": "ALB  HTTP/2",
+          "implementation": "Envoy",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "listener-and-protocol-management/http-2.md"
+        },
+        {
+          "id": "http-3-quic",
+          "title": "HTTP/3 / QUIC",
+          "aws": "AWS  CloudFront",
+          "implementation": "ClientTrafficPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "listener-and-protocol-management/http-3-quic.md"
+        },
+        {
+          "id": "grpc",
+          "title": "gRPC",
+          "aws": "ALB  gRPC",
+          "implementation": "GRPCRoute",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "listener-and-protocol-management/grpc.md"
+        },
+        {
+          "id": "grpc-web",
+          "title": "gRPC-Web",
+          "aws": "Extended",
+          "implementation": "Envoy filter",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "listener-and-protocol-management/grpc-web.md"
+        },
+        {
+          "id": "websockets",
+          "title": "WebSockets",
+          "aws": "ALB  WebSocket",
+          "implementation": "HTTPRoute",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "listener-and-protocol-management/websockets.md"
+        },
+        {
+          "id": "server-sent-events",
+          "title": "Server-Sent Events",
+          "aws": "ALB  HTTP streaming",
+          "implementation": "HTTPRoute",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "listener-and-protocol-management/server-sent-events.md"
+        },
+        {
+          "id": "raw-tcp",
+          "title": "Raw TCP",
+          "aws": "AWS  NLB",
+          "implementation": "TCPRoute",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "listener-and-protocol-management/raw-tcp.md"
+        },
+        {
+          "id": "udp",
+          "title": "UDP",
+          "aws": "AWS  NLB",
+          "implementation": "UDPRoute",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "listener-and-protocol-management/udp.md"
+        },
+        {
+          "id": "tls-passthrough",
+          "title": "TLS passthrough",
+          "aws": "AWS  NLB",
+          "implementation": "TLSRoute",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "listener-and-protocol-management/tls-passthrough.md"
+        },
+        {
+          "id": "grpc-json-transcoding",
+          "title": "gRPC-JSON transcoding",
+          "aws": "Extended",
+          "implementation": "HTTPRouteFilter",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "listener-and-protocol-management/grpc-json-transcoding.md"
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "id": "domain-and-dns-management",
+      "title": "Domain and DNS management",
+      "intro": "The platform does not own or write DNS records. Tenant members supply listener hostnames inside the Tenant's allowed zones (validated by Kyverno) and point their own DNS records at the Gateway `status.addresses` reported by the Portal or kubectl. There is no Domain CRD or platform DNS controller.",
+      "featureCount": 12,
+      "features": [
+        {
+          "id": "generated-load-balancer-dns-name",
+          "title": "Generated load balancer DNS name",
+          "aws": "ALB  DNS name",
+          "implementation": "Platform DNS controller",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "domain-and-dns-management/generated-load-balancer-dns-name.md"
+        },
+        {
+          "id": "custom-domain",
+          "title": "Custom domain",
+          "aws": "AWS  Route 53",
+          "implementation": "ExternalDNS",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "domain-and-dns-management/custom-domain.md"
+        },
+        {
+          "id": "multiple-domains",
+          "title": "Multiple domains",
+          "aws": "ALB  Host routing",
+          "implementation": "HTTPRoute",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "domain-and-dns-management/multiple-domains.md"
+        },
+        {
+          "id": "wildcard-domains",
+          "title": "Wildcard domains",
+          "aws": "ALB  Host conditions",
+          "implementation": "Gateway / ListenerSet",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "domain-and-dns-management/wildcard-domains.md"
+        },
+        {
+          "id": "public-dns-zones",
+          "title": "Public DNS zones",
+          "aws": "AWS  Route 53",
+          "implementation": "ExternalDNS",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "domain-and-dns-management/public-dns-zones.md"
+        },
+        {
+          "id": "private-dns-zones",
+          "title": "Private DNS zones",
+          "aws": "AWS  Route 53",
+          "implementation": "ExternalDNS",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "domain-and-dns-management/private-dns-zones.md"
+        },
+        {
+          "id": "automatic-dns-registration",
+          "title": "Automatic DNS registration",
+          "aws": "AWS  Route 53",
+          "implementation": "ExternalDNS",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "domain-and-dns-management/automatic-dns-registration.md"
+        },
+        {
+          "id": "domain-ownership-validation",
+          "title": "Domain ownership validation",
+          "aws": "AWS  ACM validation",
+          "implementation": "Domain controller",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "domain-and-dns-management/domain-ownership-validation.md"
+        },
+        {
+          "id": "dns-delegation-per-project",
+          "title": "DNS delegation per project",
+          "aws": "AWS  Hosted zones",
+          "implementation": "Tenant zone configuration",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "domain-and-dns-management/dns-delegation-per-project.md"
+        },
+        {
+          "id": "multiple-dns-providers",
+          "title": "Multiple DNS providers",
+          "aws": "Extended",
+          "implementation": "ExternalDNS providers",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "domain-and-dns-management/multiple-dns-providers.md"
+        },
+        {
+          "id": "tsig-rfc2136-support",
+          "title": "TSIG / RFC2136 support",
+          "aws": "Extended",
+          "implementation": "ExternalDNS",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "domain-and-dns-management/tsig-rfc2136-support.md"
+        },
+        {
+          "id": "domain-conflict-prevention",
+          "title": "Domain conflict prevention",
+          "aws": "Extended",
+          "implementation": "Admission controller",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "domain-and-dns-management/domain-conflict-prevention.md"
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "id": "tls-and-certificate-management",
+      "title": "TLS and certificate management",
+      "intro": "TLS termination uses Gateway API listeners with a local Kubernetes Secret. Teams own a namespaced cert-manager `Issuer` and `Certificate` (or a manually created TLS Secret); `ClusterIssuer` references are forbidden for team Certificates. Envoy Gateway connects to external Backends with TLS validation using the Backend CRD trust settings.",
+      "featureCount": 17,
+      "features": [
+        {
+          "id": "tls-termination",
+          "title": "TLS termination",
+          "aws": "ALB  HTTPS listener",
+          "implementation": "Gateway",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "tls-and-certificate-management/tls-termination.md"
+        },
+        {
+          "id": "certificate-import",
+          "title": "Certificate import",
+          "aws": "AWS  ACM import",
+          "implementation": "Kubernetes Secret",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "tls-and-certificate-management/certificate-import.md"
+        },
+        {
+          "id": "automatic-certificate-issuance",
+          "title": "Automatic certificate issuance",
+          "aws": "AWS  ACM",
+          "implementation": "cert-manager",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "tls-and-certificate-management/automatic-certificate-issuance.md"
+        },
+        {
+          "id": "automatic-renewal",
+          "title": "Automatic renewal",
+          "aws": "AWS  ACM",
+          "implementation": "cert-manager",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "tls-and-certificate-management/automatic-renewal.md"
+        },
+        {
+          "id": "multiple-certificates-per-listener",
+          "title": "Multiple certificates per listener",
+          "aws": "ALB  SNI certificates",
+          "implementation": "CertificateRefs",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "tls-and-certificate-management/multiple-certificates-per-listener.md"
+        },
+        {
+          "id": "wildcard-certificates",
+          "title": "Wildcard certificates",
+          "aws": "AWS  ACM",
+          "implementation": "cert-manager",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "tls-and-certificate-management/wildcard-certificates.md"
+        },
+        {
+          "id": "private-ca-certificates",
+          "title": "Private CA certificates",
+          "aws": "AWS  Private CA",
+          "implementation": "Issuer / ClusterIssuer",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "tls-and-certificate-management/private-ca-certificates.md"
+        },
+        {
+          "id": "tls-version-restrictions",
+          "title": "TLS version restrictions",
+          "aws": "ALB  Security policy",
+          "implementation": "ClientTrafficPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "tls-and-certificate-management/tls-version-restrictions.md"
+        },
+        {
+          "id": "cipher-suite-configuration",
+          "title": "Cipher suite configuration",
+          "aws": "ALB  Security policy",
+          "implementation": "ClientTrafficPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "tls-and-certificate-management/cipher-suite-configuration.md"
+        },
+        {
+          "id": "client-mtls",
+          "title": "Client mTLS",
+          "aws": "ALB  Mutual authentication",
+          "implementation": "ClientTrafficPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "tls-and-certificate-management/client-mtls.md"
+        },
+        {
+          "id": "client-ca-trust-management",
+          "title": "Client CA trust management",
+          "aws": "ALB  Trust stores",
+          "implementation": "CA references",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "tls-and-certificate-management/client-ca-trust-management.md"
+        },
+        {
+          "id": "client-certificate-forwarding",
+          "title": "Client certificate forwarding",
+          "aws": "ALB  mTLS headers",
+          "implementation": "XFCC / header transformation",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "tls-and-certificate-management/client-certificate-forwarding.md"
+        },
+        {
+          "id": "certificate-revocation-checks",
+          "title": "Certificate revocation checks",
+          "aws": "ALB  CRL support",
+          "implementation": "Envoy TLS configuration",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "tls-and-certificate-management/certificate-revocation-checks.md"
+        },
+        {
+          "id": "backend-https",
+          "title": "Backend HTTPS",
+          "aws": "ALB  HTTPS target group",
+          "implementation": "BackendTLSPolicy",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "tls-and-certificate-management/backend-https.md"
+        },
+        {
+          "id": "backend-certificate-validation",
+          "title": "Backend certificate validation",
+          "aws": "Extended",
+          "implementation": "BackendTLSPolicy",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "tls-and-certificate-management/backend-certificate-validation.md"
+        },
+        {
+          "id": "backend-mtls",
+          "title": "Backend mTLS",
+          "aws": "Extended",
+          "implementation": "Backend client certificates",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "tls-and-certificate-management/backend-mtls.md"
+        },
+        {
+          "id": "custom-certificate-issuers",
+          "title": "Custom certificate issuers",
+          "aws": "Extended",
+          "implementation": "cert-manager webhook",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "tls-and-certificate-management/custom-certificate-issuers.md"
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "id": "routing-and-traffic-matching",
+      "title": "Routing and traffic matching",
+      "intro": "HTTP routing is expressed with Gateway API `HTTPRoute`. Current Tenant admission (Kyverno `edge-httproute-rules`) allows one exact hostname and PathPrefix/Exact matches on paths, request timeouts of 1-60s and 1-4 weighted local Backend references. Filters, header/query/method matchers and other route kinds are denied until separately enabled by the platform.",
+      "featureCount": 20,
+      "features": [
+        {
+          "id": "host-based-routing",
+          "title": "Host-based routing",
+          "aws": "ALB  Host-header",
+          "implementation": "HTTPRoute",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "routing-and-traffic-matching/host-based-routing.md"
+        },
+        {
+          "id": "path-based-routing",
+          "title": "Path-based routing",
+          "aws": "ALB  Path-pattern",
+          "implementation": "HTTPRoute",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "routing-and-traffic-matching/path-based-routing.md"
+        },
+        {
+          "id": "exact-path-matching",
+          "title": "Exact path matching",
+          "aws": "ALB  Path conditions",
+          "implementation": "HTTPRoute",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "routing-and-traffic-matching/exact-path-matching.md"
+        },
+        {
+          "id": "prefix-matching",
+          "title": "Prefix matching",
+          "aws": "ALB  Path conditions",
+          "implementation": "HTTPRoute",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "routing-and-traffic-matching/prefix-matching.md"
+        },
+        {
+          "id": "regex-path-matching",
+          "title": "Regex path matching",
+          "aws": "ALB  Regex conditions",
+          "implementation": "HTTPRoute",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "routing-and-traffic-matching/regex-path-matching.md"
+        },
+        {
+          "id": "http-method-matching",
+          "title": "HTTP method matching",
+          "aws": "ALB  Method condition",
+          "implementation": "HTTPRoute",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "routing-and-traffic-matching/http-method-matching.md"
+        },
+        {
+          "id": "header-matching",
+          "title": "Header matching",
+          "aws": "ALB  HTTP-header",
+          "implementation": "HTTPRoute",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "routing-and-traffic-matching/header-matching.md"
+        },
+        {
+          "id": "query-parameter-matching",
+          "title": "Query parameter matching",
+          "aws": "ALB  Query-string",
+          "implementation": "HTTPRoute",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "routing-and-traffic-matching/query-parameter-matching.md"
+        },
+        {
+          "id": "source-ip-matching",
+          "title": "Source IP matching",
+          "aws": "ALB  Source-IP condition",
+          "implementation": "Envoy custom routing",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "routing-and-traffic-matching/source-ip-matching.md"
+        },
+        {
+          "id": "cookie-based-routing",
+          "title": "Cookie-based routing",
+          "aws": "ALB  Header condition",
+          "implementation": "HTTPRoute / cookie filter",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "routing-and-traffic-matching/cookie-based-routing.md"
+        },
+        {
+          "id": "grpc-service-matching",
+          "title": "gRPC service matching",
+          "aws": "ALB  gRPC path routing",
+          "implementation": "GRPCRoute",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "routing-and-traffic-matching/grpc-service-matching.md"
+        },
+        {
+          "id": "grpc-method-matching",
+          "title": "gRPC method matching",
+          "aws": "ALB  gRPC path routing",
+          "implementation": "GRPCRoute",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "routing-and-traffic-matching/grpc-method-matching.md"
+        },
+        {
+          "id": "combined-matching-conditions",
+          "title": "Combined matching conditions",
+          "aws": "ALB  Listener rules",
+          "implementation": "HTTPRoute matches",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "routing-and-traffic-matching/combined-matching-conditions.md"
+        },
+        {
+          "id": "default-backend",
+          "title": "Default backend",
+          "aws": "ALB  Default action",
+          "implementation": "Catch-all HTTPRoute",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "routing-and-traffic-matching/default-backend.md"
+        },
+        {
+          "id": "weighted-routing",
+          "title": "Weighted routing",
+          "aws": "ALB  Weighted target groups",
+          "implementation": "BackendRef weights",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "routing-and-traffic-matching/weighted-routing.md"
+        },
+        {
+          "id": "canary-routing",
+          "title": "Canary routing",
+          "aws": "ALB  Weighted target groups",
+          "implementation": "HTTPRoute",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "routing-and-traffic-matching/canary-routing.md"
+        },
+        {
+          "id": "blue-green-routing",
+          "title": "Blue/green routing",
+          "aws": "ALB  Weighted target groups",
+          "implementation": "HTTPRoute",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "routing-and-traffic-matching/blue-green-routing.md"
+        },
+        {
+          "id": "traffic-mirroring",
+          "title": "Traffic mirroring",
+          "aws": "Extended",
+          "implementation": "RequestMirror",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "routing-and-traffic-matching/traffic-mirroring.md"
+        },
+        {
+          "id": "metadata-driven-routing",
+          "title": "Metadata-driven routing",
+          "aws": "Extended",
+          "implementation": "Custom Envoy extension",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "routing-and-traffic-matching/metadata-driven-routing.md"
+        },
+        {
+          "id": "dynamic-endpoint-selection",
+          "title": "Dynamic endpoint selection",
+          "aws": "Extended",
+          "implementation": "Endpoint override",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "routing-and-traffic-matching/dynamic-endpoint-selection.md"
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "id": "request-and-response-manipulation",
+      "title": "Request and response manipulation",
+      "intro": "HTTPRoute filters (`RequestRedirect`, `URLRewrite`, `RequestHeaderModifier`, `ResponseHeaderModifier`, `RequestMirror`) and Envoy Gateway policies can perform these transforms. Current Tenant admission explicitly denies HTTPRoute filters/retries/mirroring and unreviewed Envoy policies, and team RBAC does not grant those resources; a platform administrator must enable and qualify them before tenants can use them.",
+      "featureCount": 19,
+      "features": [
+        {
+          "id": "http-to-https-redirect",
+          "title": "HTTP-to-HTTPS redirect",
+          "aws": "ALB  Redirect",
+          "implementation": "RequestRedirect",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "request-and-response-manipulation/http-to-https-redirect.md"
+        },
+        {
+          "id": "host-redirect",
+          "title": "Host redirect",
+          "aws": "ALB  Redirect",
+          "implementation": "RequestRedirect",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "request-and-response-manipulation/host-redirect.md"
+        },
+        {
+          "id": "path-redirect",
+          "title": "Path redirect",
+          "aws": "ALB  Redirect",
+          "implementation": "RequestRedirect",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "request-and-response-manipulation/path-redirect.md"
+        },
+        {
+          "id": "url-rewrite",
+          "title": "URL rewrite",
+          "aws": "ALB  URL transform",
+          "implementation": "URLRewrite",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "request-and-response-manipulation/url-rewrite.md"
+        },
+        {
+          "id": "host-rewrite",
+          "title": "Host rewrite",
+          "aws": "ALB  Host transform",
+          "implementation": "URLRewrite",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "request-and-response-manipulation/host-rewrite.md"
+        },
+        {
+          "id": "regex-url-rewrite",
+          "title": "Regex URL rewrite",
+          "aws": "ALB  Regex transform",
+          "implementation": "HTTPRouteFilter",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "request-and-response-manipulation/regex-url-rewrite.md"
+        },
+        {
+          "id": "fixed-response",
+          "title": "Fixed response",
+          "aws": "ALB  Fixed-response",
+          "implementation": "HTTPRouteFilter",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "request-and-response-manipulation/fixed-response.md"
+        },
+        {
+          "id": "custom-maintenance-page",
+          "title": "Custom maintenance page",
+          "aws": "ALB  Fixed-response",
+          "implementation": "HTTPRouteFilter",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "request-and-response-manipulation/custom-maintenance-page.md"
+        },
+        {
+          "id": "arbitrary-request-header-injection",
+          "title": "Arbitrary request header injection",
+          "aws": "Extended",
+          "implementation": "RequestHeaderModifier",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "request-and-response-manipulation/arbitrary-request-header-injection.md"
+        },
+        {
+          "id": "remove-request-headers",
+          "title": "Remove request headers",
+          "aws": "Extended",
+          "implementation": "RequestHeaderModifier",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "request-and-response-manipulation/remove-request-headers.md"
+        },
+        {
+          "id": "dynamic-header-values",
+          "title": "Dynamic header values",
+          "aws": "Extended",
+          "implementation": "Envoy format expressions",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "request-and-response-manipulation/dynamic-header-values.md"
+        },
+        {
+          "id": "response-header-injection",
+          "title": "Response header injection",
+          "aws": "ALB  Limited header modification",
+          "implementation": "ResponseHeaderModifier",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "request-and-response-manipulation/response-header-injection.md"
+        },
+        {
+          "id": "arbitrary-response-header-removal",
+          "title": "Arbitrary response header removal",
+          "aws": "Extended",
+          "implementation": "ResponseHeaderModifier",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "request-and-response-manipulation/arbitrary-response-header-removal.md"
+        },
+        {
+          "id": "custom-backend-error-pages",
+          "title": "Custom backend error pages",
+          "aws": "Extended",
+          "implementation": "ResponseOverride",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "request-and-response-manipulation/custom-backend-error-pages.md"
+        },
+        {
+          "id": "replace-backend-response-code-body",
+          "title": "Replace backend response code/body",
+          "aws": "Extended",
+          "implementation": "ResponseOverride / ext_proc",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "request-and-response-manipulation/replace-backend-response-code-body.md"
+        },
+        {
+          "id": "response-compression",
+          "title": "Response compression",
+          "aws": "AWS  CloudFront",
+          "implementation": "BackendTrafficPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "request-and-response-manipulation/response-compression.md"
+        },
+        {
+          "id": "request-body-transformation",
+          "title": "Request body transformation",
+          "aws": "AWS  API Gateway",
+          "implementation": "ext_proc / WASM",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "request-and-response-manipulation/request-body-transformation.md"
+        },
+        {
+          "id": "response-body-transformation",
+          "title": "Response body transformation",
+          "aws": "AWS  API Gateway",
+          "implementation": "ext_proc / WASM",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "request-and-response-manipulation/response-body-transformation.md"
+        },
+        {
+          "id": "json-xml-conversion",
+          "title": "JSON/XML conversion",
+          "aws": "Extended",
+          "implementation": "External processor",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "request-and-response-manipulation/json-xml-conversion.md"
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "id": "target-group-and-backend-management",
+      "title": "Target group and backend management",
+      "intro": "A target group is an Envoy Gateway `Backend` resource. Current Kyverno `edge-backend-origin` requires exactly one static external FQDN endpoint with port, TLS SNI equal to that FQDN, verification enabled and System or one approved local CA ConfigMap trust. Raw IP/socket targets, in-cluster Service references, dynamic resolvers and extra endpoints are denied.",
+      "featureCount": 16,
+      "features": [
+        {
+          "id": "create-backend-group",
+          "title": "Create backend group",
+          "aws": "ALB  Target group",
+          "implementation": "Backend CRD",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "target-group-and-backend-management/create-backend-group.md"
+        },
+        {
+          "id": "register-ip-targets",
+          "title": "Register IP targets",
+          "aws": "ALB  IP target",
+          "implementation": "Backend endpoints",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "target-group-and-backend-management/register-ip-targets.md"
+        },
+        {
+          "id": "remove-ip-targets",
+          "title": "Remove IP targets",
+          "aws": "ALB  DeregisterTargets",
+          "implementation": "Backend update",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "target-group-and-backend-management/remove-ip-targets.md"
+        },
+        {
+          "id": "fqdn-targets",
+          "title": "FQDN targets",
+          "aws": "Extended",
+          "implementation": "Backend FQDN",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "target-group-and-backend-management/fqdn-targets.md"
+        },
+        {
+          "id": "dns-based-discovery",
+          "title": "DNS-based discovery",
+          "aws": "Extended",
+          "implementation": "Envoy DNS clusters",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "target-group-and-backend-management/dns-based-discovery.md"
+        },
+        {
+          "id": "multiple-backend-ports",
+          "title": "Multiple backend ports",
+          "aws": "ALB  Target registration",
+          "implementation": "Backend endpoints",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "target-group-and-backend-management/multiple-backend-ports.md"
+        },
+        {
+          "id": "external-vm-targets",
+          "title": "External VM targets",
+          "aws": "ALB  IP targets",
+          "implementation": "Backend",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "target-group-and-backend-management/external-vm-targets.md"
+        },
+        {
+          "id": "on-premise-targets",
+          "title": "On-premise targets",
+          "aws": "ALB  Private IP connectivity",
+          "implementation": "Backend",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "target-group-and-backend-management/on-premise-targets.md"
+        },
+        {
+          "id": "multi-cloud-targets",
+          "title": "Multi-cloud targets",
+          "aws": "Extended",
+          "implementation": "Backend",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "target-group-and-backend-management/multi-cloud-targets.md"
+        },
+        {
+          "id": "external-kubernetes-services",
+          "title": "External Kubernetes services",
+          "aws": "Extended",
+          "implementation": "FQDN / external IP",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "target-group-and-backend-management/external-kubernetes-services.md"
+        },
+        {
+          "id": "backend-protocol-selection",
+          "title": "Backend protocol selection",
+          "aws": "ALB  Target protocol",
+          "implementation": "Backend configuration",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "target-group-and-backend-management/backend-protocol-selection.md"
+        },
+        {
+          "id": "backend-host-override",
+          "title": "Backend host override",
+          "aws": "ALB  Host rewrite",
+          "implementation": "URLRewrite",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "target-group-and-backend-management/backend-host-override.md"
+        },
+        {
+          "id": "backend-sni-configuration",
+          "title": "Backend SNI configuration",
+          "aws": "Extended",
+          "implementation": "BackendTLSPolicy",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "target-group-and-backend-management/backend-sni-configuration.md"
+        },
+        {
+          "id": "target-health-visibility",
+          "title": "Target health visibility",
+          "aws": "ALB  DescribeTargetHealth",
+          "implementation": "Envoy health metrics",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "target-group-and-backend-management/target-health-visibility.md"
+        },
+        {
+          "id": "backend-sharing-between-routes",
+          "title": "Backend sharing between routes",
+          "aws": "ALB  Shared target groups",
+          "implementation": "Backend references",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "target-group-and-backend-management/backend-sharing-between-routes.md"
+        },
+        {
+          "id": "lambda-targets",
+          "title": "Lambda targets",
+          "aws": "ALB  Lambda target group",
+          "implementation": "Additional integration",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "target-group-and-backend-management/lambda-targets.md"
+        }
+      ]
+    },
+    {
+      "number": 8,
+      "id": "load-balancing-algorithms",
+      "title": "Load balancing algorithms",
+      "intro": "Envoy Gateway uses an Envoy cluster per Backend/route target. Weighted routing is available today through HTTPRoute `backendRefs[].weight`; other algorithms and hash policies require a `BackendTrafficPolicy` (platform-admin managed; currently denied in Tenant Namespaces by Kyverno `edge-disable-unreviewed-extensions`).",
+      "featureCount": 14,
+      "features": [
+        {
+          "id": "round-robin",
+          "title": "Round robin",
+          "aws": "ALB  Round robin",
+          "implementation": "BackendTrafficPolicy",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "load-balancing-algorithms/round-robin.md"
+        },
+        {
+          "id": "least-requests",
+          "title": "Least requests",
+          "aws": "ALB  Least outstanding requests",
+          "implementation": "BackendTrafficPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "load-balancing-algorithms/least-requests.md"
+        },
+        {
+          "id": "random-balancing",
+          "title": "Random balancing",
+          "aws": "ALB  Weighted random, broadly comparable",
+          "implementation": "BackendTrafficPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "load-balancing-algorithms/random-balancing.md"
+        },
+        {
+          "id": "weighted-backend-groups",
+          "title": "Weighted backend groups",
+          "aws": "ALB  Weighted forwarding",
+          "implementation": "HTTPRoute",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "load-balancing-algorithms/weighted-backend-groups.md"
+        },
+        {
+          "id": "weighted-individual-endpoints",
+          "title": "Weighted individual endpoints",
+          "aws": "ALB  Automatic Target Weights, partial equivalent",
+          "implementation": "Endpoint weights",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "load-balancing-algorithms/weighted-individual-endpoints.md"
+        },
+        {
+          "id": "consistent-hashing",
+          "title": "Consistent hashing",
+          "aws": "Extended",
+          "implementation": "BackendTrafficPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "load-balancing-algorithms/consistent-hashing.md"
+        },
+        {
+          "id": "source-ip-hashing",
+          "title": "Source IP hashing",
+          "aws": "Extended",
+          "implementation": "Hash policy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "load-balancing-algorithms/source-ip-hashing.md"
+        },
+        {
+          "id": "header-based-hashing",
+          "title": "Header-based hashing",
+          "aws": "Extended",
+          "implementation": "Hash policy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "load-balancing-algorithms/header-based-hashing.md"
+        },
+        {
+          "id": "cookie-based-session-affinity",
+          "title": "Cookie-based session affinity",
+          "aws": "ALB  Stickiness",
+          "implementation": "Session persistence",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "load-balancing-algorithms/cookie-based-session-affinity.md"
+        },
+        {
+          "id": "slow-start",
+          "title": "Slow start",
+          "aws": "ALB  Slow start",
+          "implementation": "BackendTrafficPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "load-balancing-algorithms/slow-start.md"
+        },
+        {
+          "id": "cross-zone-balancing",
+          "title": "Cross-zone balancing",
+          "aws": "ALB  Cross-zone",
+          "implementation": "Locality configuration",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "load-balancing-algorithms/cross-zone-balancing.md"
+        },
+        {
+          "id": "zone-aware-routing",
+          "title": "Zone-aware routing",
+          "aws": "Extended",
+          "implementation": "Locality / topology policies",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "load-balancing-algorithms/zone-aware-routing.md"
+        },
+        {
+          "id": "priority-based-failover",
+          "title": "Priority-based failover",
+          "aws": "Extended",
+          "implementation": "Priority endpoints / controller",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "load-balancing-algorithms/priority-based-failover.md"
+        },
+        {
+          "id": "load-aware-balancing",
+          "title": "Load-aware balancing",
+          "aws": "Extended",
+          "implementation": "ORCA / custom integration",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "load-balancing-algorithms/load-aware-balancing.md"
+        }
+      ]
+    },
+    {
+      "number": 9,
+      "id": "health-checking-and-resilience",
+      "title": "Health checking and resilience",
+      "intro": "Envoy Gateway exposes active/passive health checks, retries, circuit breakers and timeout controls through `BackendTrafficPolicy`. That policy is currently not allowed in Tenant Namespaces (Kyverno `edge-disable-unreviewed-extensions`); a platform administrator must qualify and apply it. Per-route request timeout 1-60s is available today through HTTPRoute `timeouts.request`.",
+      "featureCount": 25,
+      "features": [
+        {
+          "id": "http-health-checks",
+          "title": "HTTP health checks",
+          "aws": "ALB  Health checks",
+          "implementation": "BackendTrafficPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "health-checking-and-resilience/http-health-checks.md"
+        },
+        {
+          "id": "https-health-checks",
+          "title": "HTTPS health checks",
+          "aws": "ALB  Health checks",
+          "implementation": "BackendTrafficPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "health-checking-and-resilience/https-health-checks.md"
+        },
+        {
+          "id": "grpc-health-checks",
+          "title": "gRPC health checks",
+          "aws": "ALB  gRPC health checks",
+          "implementation": "BackendTrafficPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "health-checking-and-resilience/grpc-health-checks.md"
+        },
+        {
+          "id": "tcp-health-checks",
+          "title": "TCP health checks",
+          "aws": "AWS  NLB",
+          "implementation": "Envoy health checking",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "health-checking-and-resilience/tcp-health-checks.md"
+        },
+        {
+          "id": "custom-health-check-path",
+          "title": "Custom health check path",
+          "aws": "ALB  Health check path",
+          "implementation": "BackendTrafficPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "health-checking-and-resilience/custom-health-check-path.md"
+        },
+        {
+          "id": "custom-health-check-port",
+          "title": "Custom health check port",
+          "aws": "ALB  Health check port",
+          "implementation": "BackendTrafficPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "health-checking-and-resilience/custom-health-check-port.md"
+        },
+        {
+          "id": "health-check-interval",
+          "title": "Health check interval",
+          "aws": "ALB  Interval",
+          "implementation": "BackendTrafficPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "health-checking-and-resilience/health-check-interval.md"
+        },
+        {
+          "id": "healthy-unhealthy-thresholds",
+          "title": "Healthy/unhealthy thresholds",
+          "aws": "ALB  Thresholds",
+          "implementation": "BackendTrafficPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "health-checking-and-resilience/healthy-unhealthy-thresholds.md"
+        },
+        {
+          "id": "expected-response-status",
+          "title": "Expected response status",
+          "aws": "ALB  Health matcher",
+          "implementation": "BackendTrafficPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "health-checking-and-resilience/expected-response-status.md"
+        },
+        {
+          "id": "custom-health-check-headers",
+          "title": "Custom health check headers",
+          "aws": "Extended",
+          "implementation": "BackendTrafficPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "health-checking-and-resilience/custom-health-check-headers.md"
+        },
+        {
+          "id": "passive-health-checks",
+          "title": "Passive health checks",
+          "aws": "ALB  ATW, partial equivalent",
+          "implementation": "Outlier detection",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "health-checking-and-resilience/passive-health-checks.md"
+        },
+        {
+          "id": "automatic-endpoint-ejection",
+          "title": "Automatic endpoint ejection",
+          "aws": "ALB  Anomaly mitigation, partial equivalent",
+          "implementation": "Outlier detection",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "health-checking-and-resilience/automatic-endpoint-ejection.md"
+        },
+        {
+          "id": "failure-threshold-policies",
+          "title": "Failure threshold policies",
+          "aws": "ALB  Target group health settings",
+          "implementation": "Health thresholds",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "health-checking-and-resilience/failure-threshold-policies.md"
+        },
+        {
+          "id": "target-draining",
+          "title": "Target draining",
+          "aws": "ALB  Deregistration delay",
+          "implementation": "Endpoint lifecycle controller",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "health-checking-and-resilience/target-draining.md"
+        },
+        {
+          "id": "configurable-fail-open-fail-closed",
+          "title": "Configurable fail-open/fail-closed",
+          "aws": "ALB  Fail-open / routing failover",
+          "implementation": "Panic threshold policy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "health-checking-and-resilience/configurable-fail-open-fail-closed.md"
+        },
+        {
+          "id": "automatic-retries",
+          "title": "Automatic retries",
+          "aws": "Extended",
+          "implementation": "HTTPRoute / BackendTrafficPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "health-checking-and-resilience/automatic-retries.md"
+        },
+        {
+          "id": "retry-conditions",
+          "title": "Retry conditions",
+          "aws": "Extended",
+          "implementation": "Retry policy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "health-checking-and-resilience/retry-conditions.md"
+        },
+        {
+          "id": "per-attempt-timeout",
+          "title": "Per-attempt timeout",
+          "aws": "Extended",
+          "implementation": "Retry policy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "health-checking-and-resilience/per-attempt-timeout.md"
+        },
+        {
+          "id": "retry-backoff",
+          "title": "Retry backoff",
+          "aws": "Extended",
+          "implementation": "Retry policy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "health-checking-and-resilience/retry-backoff.md"
+        },
+        {
+          "id": "circuit-breaking",
+          "title": "Circuit breaking",
+          "aws": "Extended",
+          "implementation": "BackendTrafficPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "health-checking-and-resilience/circuit-breaking.md"
+        },
+        {
+          "id": "pending-request-limits",
+          "title": "Pending request limits",
+          "aws": "Extended",
+          "implementation": "Circuit breaker",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "health-checking-and-resilience/pending-request-limits.md"
+        },
+        {
+          "id": "concurrent-request-protection",
+          "title": "Concurrent request protection",
+          "aws": "ALB  Target Optimizer, partial equivalent",
+          "implementation": "Circuit breaker / adaptive concurrency",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "health-checking-and-resilience/concurrent-request-protection.md"
+        },
+        {
+          "id": "graceful-proxy-shutdown",
+          "title": "Graceful proxy shutdown",
+          "aws": "ALB  Managed lifecycle",
+          "implementation": "Envoy draining",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "health-checking-and-resilience/graceful-proxy-shutdown.md"
+        },
+        {
+          "id": "availability-zone-evacuation",
+          "title": "Availability zone evacuation",
+          "aws": "AWS  ARC Zonal Shift",
+          "implementation": "Platform controller",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "health-checking-and-resilience/availability-zone-evacuation.md"
+        },
+        {
+          "id": "fault-injection",
+          "title": "Fault injection",
+          "aws": "AWS  Fault Injection Service",
+          "implementation": "BackendTrafficPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "health-checking-and-resilience/fault-injection.md"
+        }
+      ]
+    },
+    {
+      "number": 10,
+      "id": "authentication-and-authorization",
+      "title": "Authentication and authorization",
+      "intro": "There are two distinct authentication layers: (1) the **Portal's own OIDC session** using Keycloak (authorization code + PKCE, server-side refresh, bearer-token mode), documented in `docs/session-service.md`; and (2) **data-plane authentication at the Gateway**, configured with Envoy Gateway `SecurityPolicy` (OIDC, JWT, API key, Basic Auth, external authorization, CORS/CSRF). In this repository, Tenant self-service is not granted `SecurityPolicy`; Kyverno `edge-disable-unreviewed-extensions` denies `securitypolicies` in Tenant Namespaces. Platform administrators own/qualify Gateway authentication policies.",
+      "featureCount": 19,
+      "features": [
+        {
+          "id": "oidc-authentication",
+          "title": "OIDC authentication",
+          "aws": "ALB  authenticate-oidc",
+          "implementation": "SecurityPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "authentication-and-authorization/oidc-authentication.md"
+        },
+        {
+          "id": "cognito-authentication",
+          "title": "Cognito authentication",
+          "aws": "ALB  authenticate-cognito",
+          "implementation": "OIDC provider",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "authentication-and-authorization/cognito-authentication.md"
+        },
+        {
+          "id": "jwt-validation",
+          "title": "JWT validation",
+          "aws": "ALB  JWT verification",
+          "implementation": "SecurityPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "authentication-and-authorization/jwt-validation.md"
+        },
+        {
+          "id": "issuer-validation",
+          "title": "Issuer validation",
+          "aws": "ALB  JWT verification",
+          "implementation": "SecurityPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "authentication-and-authorization/issuer-validation.md"
+        },
+        {
+          "id": "audience-validation",
+          "title": "Audience validation",
+          "aws": "ALB  JWT claims",
+          "implementation": "SecurityPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "authentication-and-authorization/audience-validation.md"
+        },
+        {
+          "id": "jwks-retrieval",
+          "title": "JWKS retrieval",
+          "aws": "ALB  JWT verification",
+          "implementation": "SecurityPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "authentication-and-authorization/jwks-retrieval.md"
+        },
+        {
+          "id": "jwt-claim-restrictions",
+          "title": "JWT claim restrictions",
+          "aws": "ALB  JWT verification",
+          "implementation": "SecurityPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "authentication-and-authorization/jwt-claim-restrictions.md"
+        },
+        {
+          "id": "jwt-claims-to-headers",
+          "title": "JWT claims to headers",
+          "aws": "Extended",
+          "implementation": "ClaimToHeaders",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "authentication-and-authorization/jwt-claims-to-headers.md"
+        },
+        {
+          "id": "api-key-authentication",
+          "title": "API key authentication",
+          "aws": "AWS  API Gateway",
+          "implementation": "SecurityPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "authentication-and-authorization/api-key-authentication.md"
+        },
+        {
+          "id": "basic-authentication",
+          "title": "Basic authentication",
+          "aws": "Extended",
+          "implementation": "SecurityPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "authentication-and-authorization/basic-authentication.md"
+        },
+        {
+          "id": "header-based-authorization",
+          "title": "Header-based authorization",
+          "aws": "Extended",
+          "implementation": "SecurityPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "authentication-and-authorization/header-based-authorization.md"
+        },
+        {
+          "id": "jwt-role-based-authorization",
+          "title": "JWT role-based authorization",
+          "aws": "AWS  Verified Permissions / API Gateway",
+          "implementation": "SecurityPolicy / OPA",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "authentication-and-authorization/jwt-role-based-authorization.md"
+        },
+        {
+          "id": "external-http-authorization",
+          "title": "External HTTP authorization",
+          "aws": "AWS  Lambda authorizer",
+          "implementation": "ext_authz",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "authentication-and-authorization/external-http-authorization.md"
+        },
+        {
+          "id": "external-grpc-authorization",
+          "title": "External gRPC authorization",
+          "aws": "Extended",
+          "implementation": "ext_authz",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "authentication-and-authorization/external-grpc-authorization.md"
+        },
+        {
+          "id": "custom-session-validation",
+          "title": "Custom session validation",
+          "aws": "Extended",
+          "implementation": "ext_authz",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "authentication-and-authorization/custom-session-validation.md"
+        },
+        {
+          "id": "oauth-token-introspection",
+          "title": "OAuth token introspection",
+          "aws": "Extended",
+          "implementation": "External authorization",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "authentication-and-authorization/oauth-token-introspection.md"
+        },
+        {
+          "id": "optional-authentication",
+          "title": "Optional authentication",
+          "aws": "ALB  Allow unauthenticated",
+          "implementation": "Route authentication profile",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "authentication-and-authorization/optional-authentication.md"
+        },
+        {
+          "id": "machine-to-machine-authentication",
+          "title": "Machine-to-machine authentication",
+          "aws": "ALB  JWT/mTLS",
+          "implementation": "SecurityPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "authentication-and-authorization/machine-to-machine-authentication.md"
+        },
+        {
+          "id": "identity-based-routing",
+          "title": "Identity-based routing",
+          "aws": "Extended",
+          "implementation": "Custom extension",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "authentication-and-authorization/identity-based-routing.md"
+        }
+      ]
+    },
+    {
+      "number": 11,
+      "id": "waf-and-application-security",
+      "title": "WAF and application security",
+      "intro": "The target WAF is Coraza/OWASP CRS integrated at the Envoy data plane through platform-owned extensions. The current repository does not deploy Coraza, CrowdSec, GeoIP or an external bot/DDoS provider, and Tenant Namespaces cannot create EnvoyExtensionPolicy/EnvoyPatchPolicy or executable modules. Some built-in Envoy protections are active by default; platform administrators can enable supported SecurityPolicy/ClientTrafficPolicy controls.",
+      "featureCount": 26,
+      "features": [
+        {
+          "id": "web-application-firewall",
+          "title": "Web Application Firewall",
+          "aws": "AWS  AWS WAF",
+          "implementation": "Coraza",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "waf-and-application-security/web-application-firewall.md"
+        },
+        {
+          "id": "managed-security-rules",
+          "title": "Managed security rules",
+          "aws": "AWS  Managed rule groups",
+          "implementation": "OWASP CRS",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "waf-and-application-security/managed-security-rules.md"
+        },
+        {
+          "id": "custom-waf-rules",
+          "title": "Custom WAF rules",
+          "aws": "AWS  Custom rules",
+          "implementation": "Coraza SecLang",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "waf-and-application-security/custom-waf-rules.md"
+        },
+        {
+          "id": "sql-injection-protection",
+          "title": "SQL injection protection",
+          "aws": "AWS  AWS WAF",
+          "implementation": "Coraza",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "waf-and-application-security/sql-injection-protection.md"
+        },
+        {
+          "id": "xss-protection",
+          "title": "XSS protection",
+          "aws": "AWS  AWS WAF",
+          "implementation": "Coraza",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "waf-and-application-security/xss-protection.md"
+        },
+        {
+          "id": "path-traversal-protection",
+          "title": "Path traversal protection",
+          "aws": "AWS  AWS WAF",
+          "implementation": "Coraza",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "waf-and-application-security/path-traversal-protection.md"
+        },
+        {
+          "id": "request-body-inspection",
+          "title": "Request body inspection",
+          "aws": "AWS  AWS WAF",
+          "implementation": "Coraza",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "waf-and-application-security/request-body-inspection.md"
+        },
+        {
+          "id": "response-body-inspection",
+          "title": "Response body inspection",
+          "aws": "Extended",
+          "implementation": "Coraza / ext_proc",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "waf-and-application-security/response-body-inspection.md"
+        },
+        {
+          "id": "detection-only-mode",
+          "title": "Detection-only mode",
+          "aws": "AWS  Count action",
+          "implementation": "Coraza",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "waf-and-application-security/detection-only-mode.md"
+        },
+        {
+          "id": "per-route-rule-exceptions",
+          "title": "Per-route rule exceptions",
+          "aws": "AWS  Rule scope-down",
+          "implementation": "WAFPolicy",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "waf-and-application-security/per-route-rule-exceptions.md"
+        },
+        {
+          "id": "ip-reputation",
+          "title": "IP reputation",
+          "aws": "AWS  Reputation rule groups",
+          "implementation": "CrowdSec",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "waf-and-application-security/ip-reputation.md"
+        },
+        {
+          "id": "ip-allowlist-denylist",
+          "title": "IP allowlist/denylist",
+          "aws": "ALB  Security groups / rules",
+          "implementation": "SecurityPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "waf-and-application-security/ip-allowlist-denylist.md"
+        },
+        {
+          "id": "country-filtering",
+          "title": "Country filtering",
+          "aws": "AWS  Geographic match",
+          "implementation": "GeoIP",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "waf-and-application-security/country-filtering.md"
+        },
+        {
+          "id": "bot-management",
+          "title": "Bot management",
+          "aws": "AWS  Bot Control",
+          "implementation": "External bot protection service",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "waf-and-application-security/bot-management.md"
+        },
+        {
+          "id": "captcha-challenge",
+          "title": "CAPTCHA/challenge",
+          "aws": "AWS  AWS WAF challenge",
+          "implementation": "External protection service",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "waf-and-application-security/captcha-challenge.md"
+        },
+        {
+          "id": "ddos-mitigation",
+          "title": "DDoS mitigation",
+          "aws": "AWS  Shield",
+          "implementation": "Network/edge provider",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "waf-and-application-security/ddos-mitigation.md"
+        },
+        {
+          "id": "http-desync-protection",
+          "title": "HTTP desync protection",
+          "aws": "ALB  Desync mitigation",
+          "implementation": "Envoy HTTP validation",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "waf-and-application-security/http-desync-protection.md"
+        },
+        {
+          "id": "request-header-validation",
+          "title": "Request header validation",
+          "aws": "ALB  Invalid header filtering",
+          "implementation": "ClientTrafficPolicy",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "waf-and-application-security/request-header-validation.md"
+        },
+        {
+          "id": "http-path-normalization",
+          "title": "HTTP path normalization",
+          "aws": "Extended",
+          "implementation": "ClientTrafficPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "waf-and-application-security/http-path-normalization.md"
+        },
+        {
+          "id": "cors",
+          "title": "CORS",
+          "aws": "ALB  Static CORS headers",
+          "implementation": "SecurityPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "waf-and-application-security/cors.md"
+        },
+        {
+          "id": "csrf-protection",
+          "title": "CSRF protection",
+          "aws": "Extended",
+          "implementation": "CSRF filter",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "waf-and-application-security/csrf-protection.md"
+        },
+        {
+          "id": "security-response-headers",
+          "title": "Security response headers",
+          "aws": "ALB  Header modification",
+          "implementation": "ResponseHeaderModifier",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "waf-and-application-security/security-response-headers.md"
+        },
+        {
+          "id": "content-security-policy",
+          "title": "Content Security Policy",
+          "aws": "ALB  CSP header",
+          "implementation": "ResponseHeaderModifier",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "waf-and-application-security/content-security-policy.md"
+        },
+        {
+          "id": "hsts",
+          "title": "HSTS",
+          "aws": "ALB  HSTS header",
+          "implementation": "ResponseHeaderModifier",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "waf-and-application-security/hsts.md"
+        },
+        {
+          "id": "sensitive-data-redaction",
+          "title": "Sensitive data redaction",
+          "aws": "Extended",
+          "implementation": "ext_proc",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "waf-and-application-security/sensitive-data-redaction.md"
+        },
+        {
+          "id": "api-schema-validation",
+          "title": "API schema validation",
+          "aws": "AWS  API Gateway",
+          "implementation": "Custom processor",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "waf-and-application-security/api-schema-validation.md"
+        }
+      ]
+    },
+    {
+      "number": 12,
+      "id": "rate-limiting-and-traffic-protection",
+      "title": "Rate limiting and traffic protection",
+      "intro": "Envoy Gateway supports local and global rate limits, bandwidth limits and request buffering through `BackendTrafficPolicy` and a distributed rate-limit service (Redis). This repository does not deploy a Redis/global rate-limit service, and `BackendTrafficPolicy` is currently denied in Tenant Namespaces by Kyverno; platform administrators own/qualify these policies.",
+      "featureCount": 19,
+      "features": [
+        {
+          "id": "requests-per-second-limit",
+          "title": "Requests per second limit",
+          "aws": "AWS  API Gateway throttling",
+          "implementation": "BackendTrafficPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "rate-limiting-and-traffic-protection/requests-per-second-limit.md"
+        },
+        {
+          "id": "per-ip-rate-limit",
+          "title": "Per-IP rate limit",
+          "aws": "AWS  WAF rate rules",
+          "implementation": "RateLimit",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "rate-limiting-and-traffic-protection/per-ip-rate-limit.md"
+        },
+        {
+          "id": "per-domain-rate-limit",
+          "title": "Per-domain rate limit",
+          "aws": "AWS  WAF rules",
+          "implementation": "RateLimit",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "rate-limiting-and-traffic-protection/per-domain-rate-limit.md"
+        },
+        {
+          "id": "per-route-rate-limit",
+          "title": "Per-route rate limit",
+          "aws": "AWS  API Gateway",
+          "implementation": "RateLimit",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "rate-limiting-and-traffic-protection/per-route-rate-limit.md"
+        },
+        {
+          "id": "per-user-rate-limit",
+          "title": "Per-user rate limit",
+          "aws": "AWS  API Gateway usage plans",
+          "implementation": "Header-based descriptors",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "rate-limiting-and-traffic-protection/per-user-rate-limit.md"
+        },
+        {
+          "id": "per-api-key-rate-limit",
+          "title": "Per-API-key rate limit",
+          "aws": "AWS  API Gateway",
+          "implementation": "RateLimit",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "rate-limiting-and-traffic-protection/per-api-key-rate-limit.md"
+        },
+        {
+          "id": "per-tenant-rate-limit",
+          "title": "Per-tenant rate limit",
+          "aws": "Extended",
+          "implementation": "Shared rate limit service",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "rate-limiting-and-traffic-protection/per-tenant-rate-limit.md"
+        },
+        {
+          "id": "local-rate-limiting",
+          "title": "Local rate limiting",
+          "aws": "Extended",
+          "implementation": "Envoy local filter",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "rate-limiting-and-traffic-protection/local-rate-limiting.md"
+        },
+        {
+          "id": "distributed-rate-limiting",
+          "title": "Distributed rate limiting",
+          "aws": "AWS  Managed throttling",
+          "implementation": "Redis + rate limit service",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "rate-limiting-and-traffic-protection/distributed-rate-limiting.md"
+        },
+        {
+          "id": "burst-limits",
+          "title": "Burst limits",
+          "aws": "AWS  API Gateway",
+          "implementation": "Token bucket",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "rate-limiting-and-traffic-protection/burst-limits.md"
+        },
+        {
+          "id": "daily-monthly-request-quotas",
+          "title": "Daily/monthly request quotas",
+          "aws": "AWS  API Gateway usage plans",
+          "implementation": "Global rate limits / quota service",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "rate-limiting-and-traffic-protection/daily-monthly-request-quotas.md"
+        },
+        {
+          "id": "dynamic-customer-quotas",
+          "title": "Dynamic customer quotas",
+          "aws": "Extended",
+          "implementation": "Metadata / external processor",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "rate-limiting-and-traffic-protection/dynamic-customer-quotas.md"
+        },
+        {
+          "id": "upload-bandwidth-throttling",
+          "title": "Upload bandwidth throttling",
+          "aws": "Extended",
+          "implementation": "BandwidthLimit",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "rate-limiting-and-traffic-protection/upload-bandwidth-throttling.md"
+        },
+        {
+          "id": "download-bandwidth-throttling",
+          "title": "Download bandwidth throttling",
+          "aws": "Extended",
+          "implementation": "BandwidthLimit",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "rate-limiting-and-traffic-protection/download-bandwidth-throttling.md"
+        },
+        {
+          "id": "maximum-concurrent-connections",
+          "title": "Maximum concurrent connections",
+          "aws": "Extended",
+          "implementation": "Connection limits",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "rate-limiting-and-traffic-protection/maximum-concurrent-connections.md"
+        },
+        {
+          "id": "maximum-request-body-size",
+          "title": "Maximum request body size",
+          "aws": "AWS  API Gateway limits",
+          "implementation": "Buffer limits / processor",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "rate-limiting-and-traffic-protection/maximum-request-body-size.md"
+        },
+        {
+          "id": "maximum-request-header-size",
+          "title": "Maximum request header size",
+          "aws": "ALB  Header limits",
+          "implementation": "ClientTrafficPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "rate-limiting-and-traffic-protection/maximum-request-header-size.md"
+        },
+        {
+          "id": "custom-rate-limit-response",
+          "title": "Custom rate-limit response",
+          "aws": "AWS  WAF custom response",
+          "implementation": "ResponseOverride",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "rate-limiting-and-traffic-protection/custom-rate-limit-response.md"
+        },
+        {
+          "id": "waiting-room",
+          "title": "Waiting room",
+          "aws": "Extended",
+          "implementation": "External admission service",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "rate-limiting-and-traffic-protection/waiting-room.md"
+        }
+      ]
+    },
+    {
+      "number": 13,
+      "id": "header-enrichment-and-extensibility",
+      "title": "Header enrichment and extensibility",
+      "intro": "Envoy Gateway provides header modifiers, credential injection, ext_authz/ ext_proc, Lua/WASM and dynamic modules through HTTPRoute filters and EnvoyExtensionPolicy/EnvoyPolicy resources. The current Tenant policy denies HTTPRoute filters and unreviewed Envoy extension/patch/traffic policies, and team RBAC does not grant them; the platform owns and qualifies these extensions before exposing them to tenants.",
+      "featureCount": 18,
+      "features": [
+        {
+          "id": "static-context-headers",
+          "title": "Static context headers",
+          "aws": "Extended",
+          "implementation": "RequestHeaderModifier",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "header-enrichment-and-extensibility/static-context-headers.md"
+        },
+        {
+          "id": "headers-from-kubernetes-secrets",
+          "title": "Headers from Kubernetes Secrets",
+          "aws": "Extended",
+          "implementation": "Credential injection",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "header-enrichment-and-extensibility/headers-from-kubernetes-secrets.md"
+        },
+        {
+          "id": "inject-backend-api-keys",
+          "title": "Inject backend API keys",
+          "aws": "Extended",
+          "implementation": "HTTPRouteFilter",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "header-enrichment-and-extensibility/inject-backend-api-keys.md"
+        },
+        {
+          "id": "inject-backend-basic-auth",
+          "title": "Inject backend Basic Auth",
+          "aws": "Extended",
+          "implementation": "HTTPRouteFilter",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "header-enrichment-and-extensibility/inject-backend-basic-auth.md"
+        },
+        {
+          "id": "inject-backend-bearer-token",
+          "title": "Inject backend bearer token",
+          "aws": "Extended",
+          "implementation": "HTTPRouteFilter",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "header-enrichment-and-extensibility/inject-backend-bearer-token.md"
+        },
+        {
+          "id": "external-http-enrichment",
+          "title": "External HTTP enrichment",
+          "aws": "AWS  Custom Lambda integration",
+          "implementation": "ext_authz",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "header-enrichment-and-extensibility/external-http-enrichment.md"
+        },
+        {
+          "id": "external-grpc-enrichment",
+          "title": "External gRPC enrichment",
+          "aws": "Extended",
+          "implementation": "ext_proc",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "header-enrichment-and-extensibility/external-grpc-enrichment.md"
+        },
+        {
+          "id": "json-to-header-mapping",
+          "title": "JSON-to-header mapping",
+          "aws": "Extended",
+          "implementation": "ext_proc",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "header-enrichment-and-extensibility/json-to-header-mapping.md"
+        },
+        {
+          "id": "plaintext-to-header-mapping",
+          "title": "Plaintext-to-header mapping",
+          "aws": "Extended",
+          "implementation": "ext_proc",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "header-enrichment-and-extensibility/plaintext-to-header-mapping.md"
+        },
+        {
+          "id": "multiple-parallel-enrichment-calls",
+          "title": "Multiple parallel enrichment calls",
+          "aws": "Extended",
+          "implementation": "Enrichment processor",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "header-enrichment-and-extensibility/multiple-parallel-enrichment-calls.md"
+        },
+        {
+          "id": "customer-segment-discovery",
+          "title": "Customer segment discovery",
+          "aws": "Extended",
+          "implementation": "Enrichment processor",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "header-enrichment-and-extensibility/customer-segment-discovery.md"
+        },
+        {
+          "id": "geoip-enrichment",
+          "title": "GeoIP enrichment",
+          "aws": "Extended",
+          "implementation": "GeoIP extension",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "header-enrichment-and-extensibility/geoip-enrichment.md"
+        },
+        {
+          "id": "conditional-header-enrichment",
+          "title": "Conditional header enrichment",
+          "aws": "Extended",
+          "implementation": "ext_proc",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "header-enrichment-and-extensibility/conditional-header-enrichment.md"
+        },
+        {
+          "id": "aws-sigv4-signing",
+          "title": "AWS SigV4 signing",
+          "aws": "AWS  API Gateway service integration",
+          "implementation": "Envoy signing filter",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "header-enrichment-and-extensibility/aws-sigv4-signing.md"
+        },
+        {
+          "id": "oauth-token-exchange",
+          "title": "OAuth token exchange",
+          "aws": "Extended",
+          "implementation": "External token service",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "header-enrichment-and-extensibility/oauth-token-exchange.md"
+        },
+        {
+          "id": "programmable-lua-filters",
+          "title": "Programmable Lua filters",
+          "aws": "Extended",
+          "implementation": "Lua",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "header-enrichment-and-extensibility/programmable-lua-filters.md"
+        },
+        {
+          "id": "programmable-wasm-filters",
+          "title": "Programmable WASM filters",
+          "aws": "Extended",
+          "implementation": "WASM",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "header-enrichment-and-extensibility/programmable-wasm-filters.md"
+        },
+        {
+          "id": "native-custom-modules",
+          "title": "Native custom modules",
+          "aws": "Extended",
+          "implementation": "Dynamic modules",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "header-enrichment-and-extensibility/native-custom-modules.md"
+        }
+      ]
+    },
+    {
+      "number": 14,
+      "id": "connection-management-and-performance",
+      "title": "Connection management and performance",
+      "intro": "Envoy Gateway exposes client/backend connection tuning through `ClientTrafficPolicy` and `BackendTrafficPolicy`; HTTPRoute exposes per-request timeouts. Current Tenant policy allows HTTPRoute request timeout (1-60s) and uses Envoy defaults for pooling/streaming, while ClientTrafficPolicy/BackendTrafficPolicy are platform-admin managed and currently denied in Tenant Namespaces by Kyverno.",
+      "featureCount": 16,
+      "features": [
+        {
+          "id": "client-idle-timeout",
+          "title": "Client idle timeout",
+          "aws": "ALB  Idle timeout",
+          "implementation": "ClientTrafficPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "connection-management-and-performance/client-idle-timeout.md"
+        },
+        {
+          "id": "client-keep-alive-duration",
+          "title": "Client keep-alive duration",
+          "aws": "ALB  Client keepalive",
+          "implementation": "ClientTrafficPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "connection-management-and-performance/client-keep-alive-duration.md"
+        },
+        {
+          "id": "backend-connection-timeout",
+          "title": "Backend connection timeout",
+          "aws": "Extended",
+          "implementation": "BackendTrafficPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "connection-management-and-performance/backend-connection-timeout.md"
+        },
+        {
+          "id": "per-request-timeout",
+          "title": "Per-request timeout",
+          "aws": "AWS  API Gateway timeout",
+          "implementation": "HTTPRoute",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "connection-management-and-performance/per-request-timeout.md"
+        },
+        {
+          "id": "backend-request-timeout",
+          "title": "Backend request timeout",
+          "aws": "Extended",
+          "implementation": "HTTPRoute / policy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "connection-management-and-performance/backend-request-timeout.md"
+        },
+        {
+          "id": "tcp-keep-alive-tuning",
+          "title": "TCP keep-alive tuning",
+          "aws": "Extended",
+          "implementation": "Traffic policies",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "connection-management-and-performance/tcp-keep-alive-tuning.md"
+        },
+        {
+          "id": "connection-pooling",
+          "title": "Connection pooling",
+          "aws": "ALB  Managed connections",
+          "implementation": "Envoy",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "connection-management-and-performance/connection-pooling.md"
+        },
+        {
+          "id": "upstream-http-2-multiplexing",
+          "title": "Upstream HTTP/2 multiplexing",
+          "aws": "ALB  HTTP/2 targets",
+          "implementation": "Backend protocol",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "connection-management-and-performance/upstream-http-2-multiplexing.md"
+        },
+        {
+          "id": "maximum-connection-lifetime",
+          "title": "Maximum connection lifetime",
+          "aws": "ALB  Client keepalive, partial",
+          "implementation": "Traffic policies",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "connection-management-and-performance/maximum-connection-lifetime.md"
+        },
+        {
+          "id": "maximum-requests-per-connection",
+          "title": "Maximum requests per connection",
+          "aws": "Extended",
+          "implementation": "BackendTrafficPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "connection-management-and-performance/maximum-requests-per-connection.md"
+        },
+        {
+          "id": "http-2-stream-limits",
+          "title": "HTTP/2 stream limits",
+          "aws": "ALB  Fixed quotas",
+          "implementation": "ClientTrafficPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "connection-management-and-performance/http-2-stream-limits.md"
+        },
+        {
+          "id": "request-streaming",
+          "title": "Request streaming",
+          "aws": "ALB  HTTP forwarding",
+          "implementation": "Envoy",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "connection-management-and-performance/request-streaming.md"
+        },
+        {
+          "id": "request-buffering",
+          "title": "Request buffering",
+          "aws": "Extended",
+          "implementation": "BackendTrafficPolicy",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "connection-management-and-performance/request-buffering.md"
+        },
+        {
+          "id": "sse-specific-configuration",
+          "title": "SSE-specific configuration",
+          "aws": "ALB  Streaming / idle timeout",
+          "implementation": "Route profile",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "connection-management-and-performance/sse-specific-configuration.md"
+        },
+        {
+          "id": "adaptive-concurrency",
+          "title": "Adaptive concurrency",
+          "aws": "ALB  Target Optimizer, partial",
+          "implementation": "Envoy adaptive concurrency filter",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "connection-management-and-performance/adaptive-concurrency.md"
+        },
+        {
+          "id": "connection-overload-protection",
+          "title": "Connection overload protection",
+          "aws": "ALB  Managed capacity",
+          "implementation": "Envoy overload manager",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "connection-management-and-performance/connection-overload-protection.md"
+        }
+      ]
+    },
+    {
+      "number": 15,
+      "id": "global-server-load-balancing",
+      "title": "Global server load balancing (GSLB)",
+      "intro": "Global server load balancing (multi-region DNS/anycast/failover) is a target platform architecture capability. The current repository implements one regional cluster with API/HTTPRoute/Gateway behavior; there is no GSLB controller, global probe service or multi-cluster DNS orchestration yet.",
+      "featureCount": 12,
+      "features": [
+        {
+          "id": "multi-region-load-balancing",
+          "title": "Multi-region load balancing",
+          "aws": "AWS  Global Accelerator",
+          "implementation": "GSLB controller",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "global-server-load-balancing/multi-region-load-balancing.md"
+        },
+        {
+          "id": "active-active-regions",
+          "title": "Active-active regions",
+          "aws": "AWS  Route 53 / Global Accelerator",
+          "implementation": "DNS / anycast",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "global-server-load-balancing/active-active-regions.md"
+        },
+        {
+          "id": "active-passive-regions",
+          "title": "Active-passive regions",
+          "aws": "AWS  Route 53 failover",
+          "implementation": "DNS",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "global-server-load-balancing/active-passive-regions.md"
+        },
+        {
+          "id": "geographic-routing",
+          "title": "Geographic routing",
+          "aws": "AWS  Route 53 geolocation",
+          "implementation": "DNS provider",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "global-server-load-balancing/geographic-routing.md"
+        },
+        {
+          "id": "latency-based-routing",
+          "title": "Latency-based routing",
+          "aws": "AWS  Route 53 latency",
+          "implementation": "GSLB probes",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "global-server-load-balancing/latency-based-routing.md"
+        },
+        {
+          "id": "weighted-dns-routing",
+          "title": "Weighted DNS routing",
+          "aws": "AWS  Route 53 weighted",
+          "implementation": "DNS provider",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "global-server-load-balancing/weighted-dns-routing.md"
+        },
+        {
+          "id": "regional-health-checks",
+          "title": "Regional health checks",
+          "aws": "AWS  Route 53 health checks",
+          "implementation": "Global probe service",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "global-server-load-balancing/regional-health-checks.md"
+        },
+        {
+          "id": "regional-failover",
+          "title": "Regional failover",
+          "aws": "AWS  Route 53 / Global Accelerator",
+          "implementation": "GSLB controller",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "global-server-load-balancing/regional-failover.md"
+        },
+        {
+          "id": "regional-traffic-evacuation",
+          "title": "Regional traffic evacuation",
+          "aws": "AWS  ARC",
+          "implementation": "Platform controller",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "global-server-load-balancing/regional-traffic-evacuation.md"
+        },
+        {
+          "id": "multi-cloud-load-balancing",
+          "title": "Multi-cloud load balancing",
+          "aws": "Extended",
+          "implementation": "Cloud-independent GSLB",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "global-server-load-balancing/multi-cloud-load-balancing.md"
+        },
+        {
+          "id": "disaster-recovery-policies",
+          "title": "Disaster recovery policies",
+          "aws": "AWS  ARC",
+          "implementation": "Platform controller",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "global-server-load-balancing/disaster-recovery-policies.md"
+        },
+        {
+          "id": "regional-capacity-weighting",
+          "title": "Regional capacity weighting",
+          "aws": "AWS  Traffic dials",
+          "implementation": "GSLB controller",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "global-server-load-balancing/regional-capacity-weighting.md"
+        }
+      ]
+    },
+    {
+      "number": 16,
+      "id": "observability",
+      "title": "Observability",
+      "intro": "Envoy Gateway and the platform controller expose Prometheus metrics and can emit access/TLS/trace telemetry when the platform configures the telemetry pipeline. The repository includes optional Prometheus rules (`observability/paris/`) for certificate expiry and controller availability; the full Prometheus/Loki/Tempo/Grafana stack is a platform integration, not deployed by the sandbox by default. The Portal Events tab surfaces Kubernetes controller events.",
+      "featureCount": 26,
+      "features": [
+        {
+          "id": "request-count",
+          "title": "Request count",
+          "aws": "ALB  RequestCount",
+          "implementation": "Prometheus",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "observability/request-count.md"
+        },
+        {
+          "id": "http-status-distribution",
+          "title": "HTTP status distribution",
+          "aws": "ALB  HTTPCode metrics",
+          "implementation": "Prometheus",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "observability/http-status-distribution.md"
+        },
+        {
+          "id": "gateway-generated-error-metrics",
+          "title": "Gateway-generated error metrics",
+          "aws": "ALB  HTTPCode_ELB",
+          "implementation": "Envoy metrics",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "observability/gateway-generated-error-metrics.md"
+        },
+        {
+          "id": "backend-generated-error-metrics",
+          "title": "Backend-generated error metrics",
+          "aws": "ALB  HTTPCode_Target",
+          "implementation": "Envoy metrics",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "observability/backend-generated-error-metrics.md"
+        },
+        {
+          "id": "backend-response-time",
+          "title": "Backend response time",
+          "aws": "ALB  TargetResponseTime",
+          "implementation": "Histograms",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "observability/backend-response-time.md"
+        },
+        {
+          "id": "latency-percentiles",
+          "title": "Latency percentiles",
+          "aws": "ALB  CloudWatch percentiles",
+          "implementation": "Prometheus",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "observability/latency-percentiles.md"
+        },
+        {
+          "id": "active-connections",
+          "title": "Active connections",
+          "aws": "ALB  ActiveConnectionCount",
+          "implementation": "Envoy metrics",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "observability/active-connections.md"
+        },
+        {
+          "id": "new-connections",
+          "title": "New connections",
+          "aws": "ALB  NewConnectionCount",
+          "implementation": "Envoy metrics",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "observability/new-connections.md"
+        },
+        {
+          "id": "bytes-transferred",
+          "title": "Bytes transferred",
+          "aws": "ALB  ProcessedBytes",
+          "implementation": "Envoy metrics",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "observability/bytes-transferred.md"
+        },
+        {
+          "id": "healthy-unhealthy-targets",
+          "title": "Healthy/unhealthy targets",
+          "aws": "ALB  HostCount metrics",
+          "implementation": "Envoy metrics",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "observability/healthy-unhealthy-targets.md"
+        },
+        {
+          "id": "access-logs",
+          "title": "Access logs",
+          "aws": "ALB  S3 access logs",
+          "implementation": "Loki",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "observability/access-logs.md"
+        },
+        {
+          "id": "tls-connection-logs",
+          "title": "TLS connection logs",
+          "aws": "ALB  Connection logs",
+          "implementation": "Envoy / Loki",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "observability/tls-connection-logs.md"
+        },
+        {
+          "id": "health-check-logs",
+          "title": "Health check logs",
+          "aws": "ALB  Health check logs",
+          "implementation": "Loki",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "observability/health-check-logs.md"
+        },
+        {
+          "id": "request-trace-id",
+          "title": "Request trace ID",
+          "aws": "ALB  X-Amzn-Trace-Id",
+          "implementation": "W3C Trace Context",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "observability/request-trace-id.md"
+        },
+        {
+          "id": "distributed-tracing",
+          "title": "Distributed tracing",
+          "aws": "AWS  X-Ray",
+          "implementation": "OpenTelemetry / Tempo",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "observability/distributed-tracing.md"
+        },
+        {
+          "id": "per-route-metrics",
+          "title": "Per-route metrics",
+          "aws": "Extended",
+          "implementation": "Route metadata",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "observability/per-route-metrics.md"
+        },
+        {
+          "id": "per-tenant-metrics",
+          "title": "Per-tenant metrics",
+          "aws": "Extended",
+          "implementation": "Metadata enrichment",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "observability/per-tenant-metrics.md"
+        },
+        {
+          "id": "per-security-policy-metrics",
+          "title": "Per-security-policy metrics",
+          "aws": "Extended",
+          "implementation": "Envoy filter metrics",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "observability/per-security-policy-metrics.md"
+        },
+        {
+          "id": "enrichment-service-latency",
+          "title": "Enrichment service latency",
+          "aws": "Extended",
+          "implementation": "OpenTelemetry",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "observability/enrichment-service-latency.md"
+        },
+        {
+          "id": "waf-rule-statistics",
+          "title": "WAF rule statistics",
+          "aws": "AWS  WAF metrics",
+          "implementation": "Coraza metrics/logs",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "observability/waf-rule-statistics.md"
+        },
+        {
+          "id": "real-time-request-inspection",
+          "title": "Real-time request inspection",
+          "aws": "Extended",
+          "implementation": "Live access log stream",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "observability/real-time-request-inspection.md"
+        },
+        {
+          "id": "service-dependency-topology",
+          "title": "Service dependency topology",
+          "aws": "AWS  CloudWatch ServiceLens",
+          "implementation": "Tempo service graphs",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "observability/service-dependency-topology.md"
+        },
+        {
+          "id": "slo-and-error-budgets",
+          "title": "SLO and error budgets",
+          "aws": "AWS  Application Signals",
+          "implementation": "Sloth / Pyrra",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "observability/slo-and-error-budgets.md"
+        },
+        {
+          "id": "burn-rate-alerting",
+          "title": "Burn-rate alerting",
+          "aws": "Extended",
+          "implementation": "Prometheus",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "observability/burn-rate-alerting.md"
+        },
+        {
+          "id": "synthetic-availability-checks",
+          "title": "Synthetic availability checks",
+          "aws": "AWS  CloudWatch Synthetics",
+          "implementation": "Blackbox Exporter / k6",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "observability/synthetic-availability-checks.md"
+        },
+        {
+          "id": "custom-dashboards",
+          "title": "Custom dashboards",
+          "aws": "AWS  CloudWatch",
+          "implementation": "Grafana",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "observability/custom-dashboards.md"
+        }
+      ]
+    },
+    {
+      "number": 17,
+      "id": "multi-tenancy-and-governance",
+      "title": "Multi-tenancy and governance",
+      "intro": "Capsule Tenants, Kubernetes Namespaces, Keycloak/OIDC, Kubernetes RBAC, Gateway API ListenerSets and Kyverno admission implement multi-tenant isolation. Tenant annotations control entitlements/zones; the Namespace initializer creates protected metadata, quotas, default-deny policy and CA copies. Platform-only controls remain read-only/GitOps-administered.",
+      "featureCount": 20,
+      "features": [
+        {
+          "id": "project-creation",
+          "title": "Project creation",
+          "aws": "AWS  AWS accounts",
+          "implementation": "Capsule Tenant",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "multi-tenancy-and-governance/project-creation.md"
+        },
+        {
+          "id": "project-namespace",
+          "title": "Project namespace",
+          "aws": "AWS  Account/resource boundary",
+          "implementation": "Kubernetes namespace",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "multi-tenancy-and-governance/project-namespace.md"
+        },
+        {
+          "id": "user-and-team-management",
+          "title": "User and team management",
+          "aws": "AWS  IAM / Identity Center",
+          "implementation": "Keycloak",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "multi-tenancy-and-governance/user-and-team-management.md"
+        },
+        {
+          "id": "role-based-access",
+          "title": "Role-based access",
+          "aws": "AWS  IAM",
+          "implementation": "Kubernetes RBAC",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "multi-tenancy-and-governance/role-based-access.md"
+        },
+        {
+          "id": "shared-listener-attachment",
+          "title": "Shared listener attachment",
+          "aws": "Extended",
+          "implementation": "ListenerSet",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "multi-tenancy-and-governance/shared-listener-attachment.md"
+        },
+        {
+          "id": "cross-namespace-references",
+          "title": "Cross-namespace references",
+          "aws": "Extended",
+          "implementation": "ReferenceGrant",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "multi-tenancy-and-governance/cross-namespace-references.md"
+        },
+        {
+          "id": "domain-quotas",
+          "title": "Domain quotas",
+          "aws": "AWS  Service Quotas",
+          "implementation": "Kyverno / controller",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "multi-tenancy-and-governance/domain-quotas.md"
+        },
+        {
+          "id": "listener-quotas",
+          "title": "Listener quotas",
+          "aws": "AWS  Service Quotas",
+          "implementation": "Kyverno",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "multi-tenancy-and-governance/listener-quotas.md"
+        },
+        {
+          "id": "route-quotas",
+          "title": "Route quotas",
+          "aws": "AWS  Service Quotas",
+          "implementation": "Kyverno",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "multi-tenancy-and-governance/route-quotas.md"
+        },
+        {
+          "id": "backend-quotas",
+          "title": "Backend quotas",
+          "aws": "AWS  Service Quotas",
+          "implementation": "Kyverno",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "multi-tenancy-and-governance/backend-quotas.md"
+        },
+        {
+          "id": "tenant-specific-traffic-quotas",
+          "title": "Tenant-specific traffic quotas",
+          "aws": "Extended",
+          "implementation": "Global rate limiting",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "multi-tenancy-and-governance/tenant-specific-traffic-quotas.md"
+        },
+        {
+          "id": "secret-isolation",
+          "title": "Secret isolation",
+          "aws": "AWS  IAM / Secrets Manager",
+          "implementation": "Namespace Secrets",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "multi-tenancy-and-governance/secret-isolation.md"
+        },
+        {
+          "id": "network-isolation",
+          "title": "Network isolation",
+          "aws": "AWS  VPC / security groups",
+          "implementation": "Cilium / NetworkPolicy",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "multi-tenancy-and-governance/network-isolation.md"
+        },
+        {
+          "id": "backend-destination-allowlists",
+          "title": "Backend destination allowlists",
+          "aws": "AWS  Security groups",
+          "implementation": "Admission + egress policy",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "multi-tenancy-and-governance/backend-destination-allowlists.md"
+        },
+        {
+          "id": "mandatory-security-policies",
+          "title": "Mandatory security policies",
+          "aws": "AWS  Firewall Manager",
+          "implementation": "Policy controller",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "multi-tenancy-and-governance/mandatory-security-policies.md"
+        },
+        {
+          "id": "policy-exceptions",
+          "title": "Policy exceptions",
+          "aws": "AWS  Governance exceptions",
+          "implementation": "PolicyException",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "multi-tenancy-and-governance/policy-exceptions.md"
+        },
+        {
+          "id": "resource-configuration-audit",
+          "title": "Resource configuration audit",
+          "aws": "AWS  CloudTrail / Config",
+          "implementation": "Kubernetes audit",
+          "status": "admin",
+          "statusLabel": "Envoy Gateway / admin-managed",
+          "file": "multi-tenancy-and-governance/resource-configuration-audit.md"
+        },
+        {
+          "id": "compliance-reports",
+          "title": "Compliance reports",
+          "aws": "AWS  Security Hub / Config",
+          "implementation": "Kyverno reports",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "multi-tenancy-and-governance/compliance-reports.md"
+        },
+        {
+          "id": "policy-templates",
+          "title": "Policy templates",
+          "aws": "AWS  CloudFormation",
+          "implementation": "Platform profiles",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "multi-tenancy-and-governance/policy-templates.md"
+        },
+        {
+          "id": "security-configuration-locking",
+          "title": "Security configuration locking",
+          "aws": "AWS  IAM / SCP",
+          "implementation": "RBAC and admission",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "multi-tenancy-and-governance/security-configuration-locking.md"
+        }
+      ]
+    },
+    {
+      "number": 18,
+      "id": "developer-experience-and-service-management",
+      "title": "Developer experience and service management",
+      "intro": "The repository ships a self-service Next.js Portal/Admin console, a Go Portal API, Kubernetes-native Gateway API and Kyverno admission validation, Argo CD manifests and a task-oriented `/guide`. A dedicated platform CLI, OpenAPI document, automated connectivity probe and multi-stage onboarding wizard are roadmap items; teams use the Portal, kubectl, curl and GitOps today.",
+      "featureCount": 19,
+      "features": [
+        {
+          "id": "self-service-web-console",
+          "title": "Self-service web console",
+          "aws": "AWS Console",
+          "implementation": "Platform portal",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "developer-experience-and-service-management/self-service-web-console.md"
+        },
+        {
+          "id": "rest-api",
+          "title": "REST API",
+          "aws": "ELB API",
+          "implementation": "Platform API",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "developer-experience-and-service-management/rest-api.md"
+        },
+        {
+          "id": "cli",
+          "title": "CLI",
+          "aws": "AWS CLI",
+          "implementation": "Platform CLI",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "developer-experience-and-service-management/cli.md"
+        },
+        {
+          "id": "kubernetes-api",
+          "title": "Kubernetes API",
+          "aws": "AWS Load Balancer Controller",
+          "implementation": "Gateway API",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "developer-experience-and-service-management/kubernetes-api.md"
+        },
+        {
+          "id": "infrastructure-as-code",
+          "title": "Infrastructure as Code",
+          "aws": "CloudFormation / Terraform",
+          "implementation": "Kubernetes / Terraform",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "developer-experience-and-service-management/infrastructure-as-code.md"
+        },
+        {
+          "id": "gitops",
+          "title": "GitOps",
+          "aws": "External AWS integration",
+          "implementation": "FluxCD / ArgoCD",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "developer-experience-and-service-management/gitops.md"
+        },
+        {
+          "id": "configuration-dry-run",
+          "title": "Configuration dry-run",
+          "aws": "CloudFormation change sets, partial",
+          "implementation": "Admission validation",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "developer-experience-and-service-management/configuration-dry-run.md"
+        },
+        {
+          "id": "configuration-diff",
+          "title": "Configuration diff",
+          "aws": "AWS Config / change sets",
+          "implementation": "GitOps / controller",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "developer-experience-and-service-management/configuration-diff.md"
+        },
+        {
+          "id": "configuration-history",
+          "title": "Configuration history",
+          "aws": "CloudTrail / AWS Config",
+          "implementation": "Git + audit logs",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "developer-experience-and-service-management/configuration-history.md"
+        },
+        {
+          "id": "rollback",
+          "title": "Rollback",
+          "aws": "IaC deployment workflow",
+          "implementation": "GitOps",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "developer-experience-and-service-management/rollback.md"
+        },
+        {
+          "id": "application-onboarding-wizard",
+          "title": "Application onboarding wizard",
+          "aws": "ALB console wizard",
+          "implementation": "Platform portal",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "developer-experience-and-service-management/application-onboarding-wizard.md"
+        },
+        {
+          "id": "backend-connectivity-testing",
+          "title": "Backend connectivity testing",
+          "aws": "Reachability Analyzer, partial",
+          "implementation": "Network probe service",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "developer-experience-and-service-management/backend-connectivity-testing.md"
+        },
+        {
+          "id": "route-conflict-detection",
+          "title": "Route conflict detection",
+          "aws": "ALB rule validation",
+          "implementation": "Admission controller",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "developer-experience-and-service-management/route-conflict-detection.md"
+        },
+        {
+          "id": "certificate-diagnostics",
+          "title": "Certificate diagnostics",
+          "aws": "ACM",
+          "implementation": "cert-manager status",
+          "status": "available",
+          "statusLabel": "Available",
+          "file": "developer-experience-and-service-management/certificate-diagnostics.md"
+        },
+        {
+          "id": "live-backend-health",
+          "title": "Live backend health",
+          "aws": "Target group console",
+          "implementation": "Platform dashboard",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "developer-experience-and-service-management/live-backend-health.md"
+        },
+        {
+          "id": "change-approval-workflow",
+          "title": "Change approval workflow",
+          "aws": "AWS deployment tooling",
+          "implementation": "GitOps approval",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "developer-experience-and-service-management/change-approval-workflow.md"
+        },
+        {
+          "id": "environment-promotion",
+          "title": "Environment promotion",
+          "aws": "CI/CD",
+          "implementation": "GitOps",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "developer-experience-and-service-management/environment-promotion.md"
+        },
+        {
+          "id": "maintenance-schedules",
+          "title": "Maintenance schedules",
+          "aws": "Custom AWS workflows",
+          "implementation": "Platform controller",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "developer-experience-and-service-management/maintenance-schedules.md"
+        },
+        {
+          "id": "api-documentation",
+          "title": "API documentation",
+          "aws": "AWS API documentation",
+          "implementation": "OpenAPI",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "developer-experience-and-service-management/api-documentation.md"
+        }
+      ]
+    },
+    {
+      "number": 19,
+      "id": "metering-billing-and-capacity",
+      "title": "Metering, billing and capacity management",
+      "intro": "The repository does not implement billing, chargeback or a metering controller. Envoy and Kubernetes metrics can be wired into Prometheus/OpenCost for usage analysis, but project-level allocation, chargeback/showback, budget alerts and security inspection usage require a platform metering pipeline (roadmap).",
+      "featureCount": 13,
+      "features": [
+        {
+          "id": "load-balancer-running-hours",
+          "title": "Load balancer running hours",
+          "aws": "ALB hourly charge",
+          "implementation": "Gateway uptime",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "metering-billing-and-capacity/load-balancer-running-hours.md"
+        },
+        {
+          "id": "new-connections-per-second",
+          "title": "New connections per second",
+          "aws": "LCU dimension",
+          "implementation": "Envoy metrics",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "metering-billing-and-capacity/new-connections-per-second.md"
+        },
+        {
+          "id": "active-connections",
+          "title": "Active connections",
+          "aws": "LCU dimension",
+          "implementation": "Envoy metrics",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "metering-billing-and-capacity/active-connections.md"
+        },
+        {
+          "id": "processed-bytes",
+          "title": "Processed bytes",
+          "aws": "LCU dimension",
+          "implementation": "Envoy metrics",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "metering-billing-and-capacity/processed-bytes.md"
+        },
+        {
+          "id": "rule-evaluations",
+          "title": "Rule evaluations",
+          "aws": "LCU dimension",
+          "implementation": "Estimated/instrumented route evaluation",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "metering-billing-and-capacity/rule-evaluations.md"
+        },
+        {
+          "id": "request-count-per-project",
+          "title": "Request count per project",
+          "aws": "Usage metering",
+          "implementation": "Tenant metrics",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "metering-billing-and-capacity/request-count-per-project.md"
+        },
+        {
+          "id": "egress-traffic-per-project",
+          "title": "Egress traffic per project",
+          "aws": "Data transfer metering",
+          "implementation": "Envoy metrics",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "metering-billing-and-capacity/egress-traffic-per-project.md"
+        },
+        {
+          "id": "cpu-and-memory-consumption",
+          "title": "CPU and memory consumption",
+          "aws": "Managed service capacity",
+          "implementation": "Kubernetes metrics",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "metering-billing-and-capacity/cpu-and-memory-consumption.md"
+        },
+        {
+          "id": "reserved-capacity",
+          "title": "Reserved capacity",
+          "aws": "LCU reservation",
+          "implementation": "Dedicated replicas",
+          "status": "limited",
+          "statusLabel": "Limited / constrained",
+          "file": "metering-billing-and-capacity/reserved-capacity.md"
+        },
+        {
+          "id": "security-inspection-usage",
+          "title": "Security inspection usage",
+          "aws": "AWS WAF pricing",
+          "implementation": "WAF metrics",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "metering-billing-and-capacity/security-inspection-usage.md"
+        },
+        {
+          "id": "cost-allocation",
+          "title": "Cost allocation",
+          "aws": "AWS Cost Explorer",
+          "implementation": "OpenCost",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "metering-billing-and-capacity/cost-allocation.md"
+        },
+        {
+          "id": "project-chargeback-showback",
+          "title": "Project chargeback/showback",
+          "aws": "AWS Billing",
+          "implementation": "Platform metering",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "metering-billing-and-capacity/project-chargeback-showback.md"
+        },
+        {
+          "id": "usage-alerts",
+          "title": "Usage alerts",
+          "aws": "AWS Budgets",
+          "implementation": "Prometheus alerts",
+          "status": "planned",
+          "statusLabel": "Not implemented (roadmap)",
+          "file": "metering-billing-and-capacity/usage-alerts.md"
+        }
+      ]
+    }
+  ]
+}

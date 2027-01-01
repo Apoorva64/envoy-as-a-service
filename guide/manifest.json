@@ -1,0 +1,86 @@
+{
+  "title": "Edge Platform Guide",
+  "description": "Task-focused flows and step-by-step tutorials for platform administrators, Tenant owners, editors, dedicated Gateway editors, viewers and API automation.",
+  "pages": [
+    {
+      "slug": "overview",
+      "file": "README.md",
+      "title": "Guide overview",
+      "description": "Who this guide is for, role and permission map, and how to find the right flow.",
+      "group": "Start here",
+      "role": "Everyone"
+    },
+    {
+      "slug": "platform-admin",
+      "file": "platform-admin.md",
+      "title": "Platform administrator",
+      "description": "Manage Capsule Tenants, origin CA trust, platform visibility, GitOps-owned shared pools and platform-level configuration.",
+      "group": "User types",
+      "role": "Platform admin"
+    },
+    {
+      "slug": "tenant-owner",
+      "file": "tenant-owner.md",
+      "title": "Tenant owner",
+      "description": "Create Tenant Namespaces through Capsule and run the complete TLS, listener, Backend, route, DNS and egress lifecycle.",
+      "group": "User types",
+      "role": "Tenant owner"
+    },
+    {
+      "slug": "tenant-editor",
+      "file": "tenant-editor.md",
+      "title": "Tenant editor",
+      "description": "Day-to-day management of existing Tenant Namespaces: resources, YAML apply/edit, weighted routes, egress and Events.",
+      "group": "User types",
+      "role": "Tenant editor"
+    },
+    {
+      "slug": "dedicated-gateway-editor",
+      "file": "dedicated-gateway-editor.md",
+      "title": "Dedicated Gateway editor",
+      "description": "Create and operate dedicated Gateways, attach routes and manage team-owned origin egress from the default-deny baseline.",
+      "group": "User types",
+      "role": "Dedicated Gateway editor"
+    },
+    {
+      "slug": "tenant-viewer",
+      "file": "tenant-viewer.md",
+      "title": "Tenant viewer",
+      "description": "Inspect Tenant Namespace resources, topology and Kubernetes Events without write access.",
+      "group": "User types",
+      "role": "Tenant viewer"
+    },
+    {
+      "slug": "api-automation",
+      "file": "api-automation.md",
+      "title": "CLI and API automation",
+      "description": "Use bearer tokens against the Portal API for reads, YAML-to-JSON applies, admin mutations and Events.",
+      "group": "Automation",
+      "role": "API client"
+    },
+    {
+      "slug": "sandbox-tutorial",
+      "file": "sandbox-tutorial.md",
+      "title": "Sandbox end-to-end tutorial",
+      "description": "Start the full Docker Compose sandbox and walk through every user type using the demo Tenants and namespaces.",
+      "group": "Tutorials",
+      "role": "Sandbox"
+    },
+    {
+      "slug": "troubleshooting",
+      "file": "troubleshooting.md",
+      "title": "Troubleshooting with Events",
+      "description": "Interpret common Gateway API, Envoy Gateway, cert-manager, Kyverno, Cilium and RBAC failures.",
+      "group": "Reference",
+      "role": "Everyone"
+    },
+    {
+      "slug": "features",
+      "file": "features/README.md",
+      "title": "Feature catalogue docs",
+      "description": "Per-feature documentation for the 340 capabilities in alb-featires.md, grouped by category with status, AWS/ALB equivalent and platform implementation.",
+      "group": "Reference",
+      "role": "Everyone"
+    }
+  ]
+}

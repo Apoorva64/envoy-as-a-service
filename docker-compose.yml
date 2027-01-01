@@ -220,6 +220,9 @@ services:
       BACKEND_ORIGIN: "http://keycloak:8084"
       HOSTNAME: "0.0.0.0"
       PORT: "3000"
+      GUIDE_DIR: "/app/guide"
+    volumes:
+      - ./guide:/app/guide:ro
     ports:
       - "${PORTAL_PORT:-3000}:3000"
     depends_on:

@@ -113,8 +113,12 @@ service.
 | `BACKEND_ORIGIN` | `http://127.0.0.1:8084` | Server-side origin of `edge-session-service` used by the `/api/*` and `/auth/*` proxy handlers. |
 | `PORT` | `3000` | Next.js listen port for `npm start`/`npm run dev`. |
 
-No secrets are needed by the Next.js app. OIDC client secrets, the Kubernetes
-CA and session state live in the Go service.
+The `/guide` route renders the repository `guide/` markdown folder. In the full
+sandbox Compose mounts `./guide` at `/app/guide` and sets `GUIDE_DIR`; for local
+development the server automatically looks for `guide/` in the Portal directory or
+one level above (the repository root). Set `GUIDE_DIR` if your deployment mounts the
+guide elsewhere. No secrets are needed by the Next.js app. OIDC client secrets, the
+Kubernetes CA and session state live in the Go service.
 
 ## Scripts
 
@@ -166,6 +170,9 @@ src/components/portal/resource-workspace.tsx  tabs, tables, empty/error states
 src/components/portal/resource-dialogs.tsx    create forms + raw YAML dialogs
 src/components/portal/status-badge.tsx status pill for Gateway/cert conditions
 src/components/ui/                     shadcn/ui components (Base UI "base-nova")
+src/lib/guide.ts                       reads guide/manifest.json and markdown files (server only)
+src/components/portal/guide-shell.tsx  /guide page shell, sidebar and markdown renderer
+src/app/guide/                         /guide and /guide/[slug] routes
 src/lib/portal.ts                      API client, types, summaries, templates
 src/lib/backend-proxy.ts               Host/Origin-preserving reverse proxy
 ```

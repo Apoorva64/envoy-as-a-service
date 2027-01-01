@@ -273,6 +273,12 @@ function buildCreateObject(
       if (name === "edge-default-deny-egress") throw new Error("edge-default-deny-egress is controller-owned and must remain empty");
       if (!fqdns.length) throw new Error("Add at least one allowed origin FQDN");
       const egress: JsonObject[] = [];
+      // The Envoy proxy fetches xDS configuration from envoy-gateway; without
+      // this allow rule the dedicated Gateway cannot become ready.
+      egress.push({
+        toServices: [{ k8sService: { namespace: "envoy-gateway-system", serviceName: "envoy-gateway" } }],
+        toPorts: [{ ports: [{ port: "18000", protocol: "TCP" }] }],
+      });
       if (allowDns) {
         egress.push({
           toEndpoints: [{ matchLabels: { "k8s:io.kubernetes.pod.namespace": "kube-system", "k8s-app": "kube-dns" } }],
